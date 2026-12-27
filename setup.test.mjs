@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 
 test('project prerequisites', () => {
   assert.ok(Number(process.versions.node.split('.')[0]) >= 22)
-  for (const file of ['README.md', 'AGENTS.md']) {
-    assert.ok(readFileSync(file, 'utf8').includes('ReactForge'))
-  }
+  const readme = readFileSync('README.md', 'utf8')
+  assert.ok(readme.includes('ReactForge'))
+  assert.ok(readme.includes('## Plan de travail'))
 })
