@@ -6,3 +6,5 @@ export { DateRange } from './DateRange.js';
 export type { DateRangeProps, DateRangeValue } from './DateRange.js';
 export { TextField } from './TextField.js';
 export type { TextFieldProps } from './TextField.js';
+export { KpiCard } from './KpiCard.js';
+export type { KpiCardProps } from './KpiCard.js';

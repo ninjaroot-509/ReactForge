@@ -62,6 +62,14 @@ La sélection reste visible si le filtre ne la contient pas. Les options peuvent
 <TextField label="Email" name="email" type="email" description="Work email" error={emailError} />
 ```
 
+## KpiCard
+
+`KpiCard` présente une mesure et son contexte facultatif dans une région nommée. Formatez la valeur et le contexte dans la langue de votre application.
+
+```tsx
+<KpiCard label="Revenue" value="$1,250" context="Up 5% this month" />
+```
+
 ## Plan de travail
 
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
