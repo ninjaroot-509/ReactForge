@@ -26,3 +26,22 @@ test('shows the empty state', () => {
   render(<DataTable caption="People" columns={columns} rows={[]} rowKey={(row) => row.id} />);
   expect(screen.getByText('No results.')).toBeInTheDocument();
 });
+
+
+test('filters by keyboard, preserves sorting, and restores rows when cleared', async () => {
+  const user = userEvent.setup();
+  render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} filter={{ label: 'Filter people', matches: (row, query) => row.name.toLowerCase().includes(query.toLowerCase()) }} />);
+  const input = screen.getByRole('searchbox', { name: 'Filter people' });
+  await user.tab();
+  expect(input).toHaveFocus();
+  await user.type(input, 'a');
+  await user.click(screen.getByRole('button', { name: 'Name' }));
+  const values = () => within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row').map((row) => row.textContent);
+  expect(values()).toEqual(['Ada', 'Mia']);
+  await user.clear(input);
+  await user.type(input, 'missing');
+  expect(screen.getByText('No results.')).toBeInTheDocument();
+  await user.clear(input);
+  expect(values()).toEqual(['Ada', 'Mia', 'Zoe']);
+  expect(input).toHaveFocus();
+});
