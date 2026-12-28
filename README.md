@@ -46,6 +46,14 @@ Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loa
 
 La sélection reste visible si le filtre ne la contient pas. Les options peuvent être désactivées avec `disabled`.
 
+## DateRange
+
+`DateRange` utilise deux champs natifs contrôlés ; les dates sont des chaînes `YYYY-MM-DD` ou vides. Les valeurs invalides, hors bornes ou inversées sont signalées. `min` et `max` sont facultatifs et doivent être des dates valides ; les messages peuvent être personnalisés. Le parent reste responsable de refuser une plage invalide à la soumission.
+
+```tsx
+<DateRange legend="Period" startLabel="Start" endLabel="End" value={period} onChange={setPeriod} />
+```
+
 ## Plan de travail
 
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
