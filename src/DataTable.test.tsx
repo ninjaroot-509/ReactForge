@@ -1,0 +1,28 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { DataTable } from './DataTable';
+
+const rows = [{ id: '1', name: 'Zoe' }, { id: '2', name: 'Ada' }, { id: '3', name: 'Mia' }];
+const columns = [{ id: 'name', header: 'Name', render: (row: typeof rows[number]) => row.name, compare: (a: typeof rows[number], b: typeof rows[number]) => a.name.localeCompare(b.name) }];
+
+test('sorts with the keyboard and keeps focus on the header', async () => {
+  const user = userEvent.setup();
+  render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+  const button = screen.getByRole('button', { name: 'Name' });
+  const values = () => within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row').map((row) => row.textContent);
+  await user.tab();
+  expect(button).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(values()).toEqual(['Ada', 'Mia', 'Zoe']);
+  expect(button).toHaveFocus();
+  expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'ascending');
+  await user.keyboard(' ');
+  expect(values()).toEqual(['Zoe', 'Mia', 'Ada']);
+  expect(button).toHaveFocus();
+  expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'descending');
+});
+
+test('shows the empty state', () => {
+  render(<DataTable caption="People" columns={columns} rows={[]} rowKey={(row) => row.id} />);
+  expect(screen.getByText('No results.')).toBeInTheDocument();
+});

@@ -1,17 +1,37 @@
 # ReactForge
 
-Projet en préparation sous licence MIT. Le MVP reste à implémenter.
+Bibliothèque de composants dashboard React sous licence MIT. Le premier composant est un tableau accessible avec tri au clavier et tokens clair/sombre. Les filtres, la pagination et les autres composants du plan restent à construire.
+
+## Développement
+
+Node.js 22.13+ ou 24+ est requis.
+
+```sh
+npm ci
+node --test setup.test.mjs
+npm test
+npm run build
+```
+
+## DataTable
+
+Fournissez une légende, des lignes avec une clé stable et des colonnes avec un identifiant unique. Une colonne devient triable quand elle fournit `compare`. Le tri est stable pour les valeurs égales ; activer le bouton de l'en-tête inverse le sens. Les boutons sont accessibles au clavier et `aria-sort` indique le tri actif.
+
+```tsx
+import { DataTable } from './src';
+
+const columns = [{
+  id: 'name', header: 'Name',
+  render: (person: { id: string; name: string }) => person.name,
+  compare: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name),
+}];
+<DataTable caption="People" columns={columns} rows={people} rowKey={(person) => person.id} />;
+```
+
+Le build produit `dist/reactforge.js` et `dist/reactforge.css` ; chargez la feuille de style avec le composant. Définissez `data-rf-theme="dark"` sur un ancêtre pour le thème sombre, ou surchargez les variables CSS `--rf-*`.
 
 ## Plan de travail
 
-Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright.
-Objectif : bibliothèque de composants dashboard : DataTable filtres/tri/pagination, date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, intégration graphiques accessibles, loading/empty/error ; thème clair/sombre, tokens cohérents, accessibilité clavier.
-MVP : design tokens et DataTable accessible documentée, testée. Ajouter les composants indépendants progressivement. Design minimal et professionnel, pas de copie d'une bibliothèque sous licence incompatible.
+Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
 
-Critère de validation du MVP — Trier au clavier et vérifier l’ordre des lignes et le focus.
-
-## Vérification
-
-node --version && node --test setup.test.mjs
-
-Ce contrôle vérifie uniquement les prérequis et la documentation. Lors du premier développement, verrouiller les dépendances et ajouter le test fonctionnel décrit ci-dessus.
+Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes et le focus.
