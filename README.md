@@ -28,7 +28,7 @@ const columns = [{
 <DataTable caption="People" columns={columns} rows={people} rowKey={(person) => person.id} />;
 ```
 
-Le build produit `dist/reactforge.js` et `dist/reactforge.css` ; chargez la feuille de style avec le composant. Définissez `data-rf-theme="dark"` sur un ancêtre pour le thème sombre, ou surchargez les variables CSS `--rf-*`.
+Le build produit `dist/reactforge.js`, `dist/reactforge.css` et les déclarations TypeScript dans `dist/` ; chargez la feuille de style avec le composant. Définissez `data-rf-theme="dark"` sur un ancêtre pour le thème sombre, ou surchargez les variables CSS `--rf-*`.
 
 Pour activer le filtrage, passez `filter={{ label: 'Filter people', matches: (person, query) => person.name.toLowerCase().includes(query.toLowerCase()) }}`. Le libellé nomme le champ de recherche ; `matches` définit les règles de correspondance. Le tri reste actif pendant le filtrage.
 
