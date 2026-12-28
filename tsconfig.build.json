@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": false, "declaration": true, "emitDeclarationOnly": true, "outDir": "dist", "types": [] },
-  "include": ["src/index.ts", "src/DataTable.tsx", "src/SearchableSelect.tsx", "src/DateRange.tsx"]
+  "include": ["src/index.ts", "src/DataTable.tsx", "src/SearchableSelect.tsx", "src/DateRange.tsx", "src/TextField.tsx"]
 }

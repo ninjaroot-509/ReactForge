@@ -54,6 +54,14 @@ La sélection reste visible si le filtre ne la contient pas. Les options peuvent
 <DateRange legend="Period" startLabel="Start" endLabel="End" value={period} onChange={setPeriod} />
 ```
 
+## TextField
+
+`TextField` associe son libellé, sa description facultative et son message d'erreur au champ. Les attributs HTML comme `name`, `type`, `required` et `disabled` sont transmis à l'entrée. La validation et l'annonce des erreurs après soumission restent à la charge du formulaire.
+
+```tsx
+<TextField label="Email" name="email" type="email" description="Work email" error={emailError} />
+```
+
 ## Plan de travail
 
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
