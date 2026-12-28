@@ -1,6 +1,6 @@
 # ReactForge
 
-Bibliothèque de composants dashboard React sous licence MIT. Le premier composant est un tableau accessible avec tri au clavier et tokens clair/sombre. La pagination et les autres composants du plan restent à construire.
+Bibliothèque de composants dashboard React sous licence MIT. Le premier composant est un tableau accessible avec tri au clavier et tokens clair/sombre. Les autres composants du plan restent à construire.
 
 ## Développement
 
@@ -31,6 +31,8 @@ const columns = [{
 Le build produit `dist/reactforge.js` et `dist/reactforge.css` ; chargez la feuille de style avec le composant. Définissez `data-rf-theme="dark"` sur un ancêtre pour le thème sombre, ou surchargez les variables CSS `--rf-*`.
 
 Pour activer le filtrage, passez `filter={{ label: 'Filter people', matches: (person, query) => person.name.toLowerCase().includes(query.toLowerCase()) }}`. Le libellé nomme le champ de recherche ; `matches` définit les règles de correspondance. Le tri reste actif pendant le filtrage.
+
+Passez `pageSize={10}` pour afficher des commandes de pagination. Le tri et le filtre s'appliquent avant la pagination ; une taille invalide désactive celle-ci. Le filtre ramène à la première page et la page est ajustée si les lignes diminuent.
 
 ## Plan de travail
 
