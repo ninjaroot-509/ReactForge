@@ -36,6 +36,16 @@ Passez `pageSize={10}` pour afficher des commandes de pagination. Le tri et le f
 
 Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loading…' }}` ou `state={{ status: 'error', message: 'Failed', onRetry: reload, retryLabel: 'Retry' }}`. Les lignes précédentes sont masquées pendant ces états ; retirez `state` une fois les données disponibles.
 
+## SearchableSelect
+
+`SearchableSelect` utilise un champ de recherche et une liste native distincts, tous deux accessibles au clavier. Fournissez des valeurs uniques non vides, un libellé pour chaque contrôle, la valeur sélectionnée et `onChange`. La valeur vide représente l'absence de sélection.
+
+```tsx
+<SearchableSelect label="Country" searchLabel="Search countries" options={countries} value={country} onChange={setCountry} />
+```
+
+La sélection reste visible si le filtre ne la contient pas. Les options peuvent être désactivées avec `disabled`.
+
 ## Plan de travail
 
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
