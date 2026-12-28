@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export interface Column<T> {
   id: string;
@@ -12,13 +12,15 @@ export interface DataTableProps<T> {
   rows: readonly T[];
   rowKey: (row: T) => string;
   emptyMessage?: string;
+  pageSize?: number;
   filter?: { label: string; matches: (row: T, query: string) => boolean };
 
 }
 
-export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'No results.', filter }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'No results.', filter, pageSize }: DataTableProps<T>) {
   const [sort, setSort] = useState<{ id: string; direction: 'ascending' | 'descending' } | null>(null);
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
   const filtered = useMemo(() => filter && query ? rows.filter((row) => filter.matches(row, query)) : rows, [rows, filter, query]);
   const active = columns.find((column) => column.id === sort?.id && column.compare);
   const sorted = useMemo(() => {
@@ -29,8 +31,13 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
       return result || a.index - b.index;
     }).map(({ row }) => row);
   }, [filtered, active, sort]);
+  const size = pageSize !== undefined && Number.isInteger(pageSize) && pageSize > 0 ? pageSize : undefined;
+  const pageCount = size ? Math.max(1, Math.ceil(sorted.length / size)) : 1;
+  const currentPage = Math.min(page, pageCount - 1);
+  useEffect(() => { setPage((previous) => Math.min(previous, pageCount - 1)); }, [pageCount]);
+  const visible = size ? sorted.slice(currentPage * size, (currentPage + 1) * size) : sorted;
   return <>
-    {filter && <label>{filter.label} <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
+    {filter && <label>{filter.label} <input type="search" value={query} onChange={(event) => (setQuery(event.target.value), setPage(0))} /></label>}
     <table className="rf-table">
     <caption>{caption}</caption>
     <thead><tr>{columns.map((column) => <th key={column.id} scope="col" aria-sort={active?.id === column.id ? sort?.direction : undefined}>
@@ -38,6 +45,12 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
         {column.header} <span aria-hidden="true">{active?.id === column.id ? (sort?.direction === 'ascending' ? '▲' : '▼') : '↕'}</span>
       </button> : column.header}
     </th>)}</tr></thead>
-    <tbody>{sorted.length ? sorted.map((row) => <tr key={rowKey(row)}>{columns.map((column) => <td key={column.id}>{column.render(row)}</td>)}</tr>) : <tr><td colSpan={columns.length}>{emptyMessage}</td></tr>}</tbody>
-  </table></>;
+    <tbody>{visible.length ? visible.map((row) => <tr key={rowKey(row)}>{columns.map((column) => <td key={column.id}>{column.render(row)}</td>)}</tr>) : <tr><td colSpan={columns.length}>{emptyMessage}</td></tr>}</tbody>
+  </table>
+    {size && <nav aria-label={`${caption} pagination`}>
+      <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
+      <span aria-live="polite">Page {currentPage + 1} of {pageCount}</span>
+      <button type="button" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>Next</button>
+    </nav>}
+  </>;
 }

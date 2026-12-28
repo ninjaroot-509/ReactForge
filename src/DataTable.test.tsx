@@ -45,3 +45,32 @@ test('filters by keyboard, preserves sorting, and restores rows when cleared', a
   expect(values()).toEqual(['Ada', 'Mia', 'Zoe']);
   expect(input).toHaveFocus();
 });
+
+
+test('paginates sorted results by keyboard and resets when filtering', async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} pageSize={1} filter={{ label: 'Filter', matches: (row, query) => row.name.toLowerCase().includes(query.toLowerCase()) }} />);
+  await user.click(screen.getByRole('button', { name: 'Name' }));
+  expect(screen.getByText('Ada')).toBeInTheDocument();
+  const next = screen.getByRole('button', { name: 'Next' });
+  next.focus();
+  await user.keyboard('{Enter}');
+  expect(screen.getByText('Mia')).toBeInTheDocument();
+  expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+  await user.type(screen.getByRole('searchbox', { name: 'Filter' }), 'zo');
+  expect(screen.getByText('Zoe')).toBeInTheDocument();
+  expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+  expect(next).toBeDisabled();
+  rerender(<DataTable caption="People" columns={columns} rows={[]} rowKey={(row) => row.id} pageSize={1} />);
+  expect(screen.getByText('No results.')).toBeInTheDocument();
+});
+
+test('clamps the page when rows shrink', async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} pageSize={1} />);
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  rerender(<DataTable caption="People" columns={columns} rows={rows.slice(0, 1)} rowKey={(row) => row.id} pageSize={1} />);
+  expect(screen.getByText('Zoe')).toBeInTheDocument();
+  expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+});
