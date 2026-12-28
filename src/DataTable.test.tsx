@@ -74,3 +74,19 @@ test('clamps the page when rows shrink', async () => {
   expect(screen.getByText('Zoe')).toBeInTheDocument();
   expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
 });
+
+
+test('announces loading and errors and allows retry without showing stale rows', async () => {
+  const user = userEvent.setup();
+  const retry = vi.fn();
+  const { rerender } = render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} pageSize={1} state={{ status: 'loading', message: 'Loading people' }} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Loading people');
+  expect(screen.queryByText('Zoe')).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  rerender(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} state={{ status: 'error', message: 'Could not load', onRetry: retry }} />);
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not load');
+  await user.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(retry).toHaveBeenCalledOnce();
+  rerender(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+  expect(screen.getByText('Zoe')).toBeInTheDocument();
+});

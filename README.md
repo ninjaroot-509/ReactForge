@@ -34,6 +34,8 @@ Pour activer le filtrage, passez `filter={{ label: 'Filter people', matches: (pe
 
 Passez `pageSize={10}` pour afficher des commandes de pagination. Le tri et le filtre s'appliquent avant la pagination ; une taille invalide désactive celle-ci. Le filtre ramène à la première page et la page est ajustée si les lignes diminuent.
 
+Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loading…' }}` ou `state={{ status: 'error', message: 'Failed', onRetry: reload, retryLabel: 'Retry' }}`. Les lignes précédentes sont masquées pendant ces états ; retirez `state` une fois les données disponibles.
+
 ## Plan de travail
 
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
