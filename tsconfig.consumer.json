@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "types": [], "noUncheckedSideEffectImports": true },
+  "compilerOptions": { "types": [], "module": "NodeNext", "moduleResolution": "NodeNext", "noUncheckedSideEffectImports": true },
   "include": ["typecheck/consumer.tsx"]
 }
