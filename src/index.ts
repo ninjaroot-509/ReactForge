@@ -14,3 +14,5 @@ export { Drawer } from './Drawer.js';
 export type { DrawerProps } from './Drawer.js';
 export { BarChart } from './BarChart.js';
 export type { BarChartItem, BarChartProps } from './BarChart.js';
+export { SidebarNav } from './SidebarNav.js';
+export type { SidebarNavItem, SidebarNavProps } from './SidebarNav.js';

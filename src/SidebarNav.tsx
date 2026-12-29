@@ -1,0 +1,29 @@
+import { useEffect, useState } from 'react';
+import { Drawer } from './Drawer.js';
+
+export interface SidebarNavItem { label: string; href: string; current?: boolean }
+export interface SidebarNavProps {
+  label: string;
+  items: readonly SidebarNavItem[];
+  openLabel?: string;
+  closeLabel?: string;
+}
+
+export function SidebarNav({ label, items, openLabel = 'Open navigation', closeLabel = 'Close navigation' }: SidebarNavProps) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 48rem)');
+    const onChange = () => { if (media.matches) setOpen(false); };
+    media.addEventListener('change', onChange);
+    onChange();
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  const links = (mobile: boolean) => <nav className="rf-sidebar-links" aria-label={label}><ul>{items.map((item, index) => <li key={index}><a href={item.href} aria-current={item.current ? 'page' : undefined} onClick={mobile ? () => setOpen(false) : undefined}>{item.label}</a></li>)}</ul></nav>;
+  return <>
+    <aside className="rf-sidebar-desktop">{links(false)}</aside>
+    <button className="rf-sidebar-toggle" type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{openLabel}</button>
+    <Drawer open={open} title={label} side="left" onClose={() => setOpen(false)}>
+      <button type="button" onClick={() => setOpen(false)}>{closeLabel}</button>{links(true)}
+    </Drawer>
+  </>;
+}
