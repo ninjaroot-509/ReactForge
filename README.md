@@ -87,3 +87,13 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
   <button onClick={() => setOpen(false)}>Close</button>
 </Modal>
 ```
+
+## Drawer
+
+`Drawer` réutilise le comportement de `Modal` dans un panneau latéral. Passez `side="left"` pour l'ancrer à gauche ; le côté droit est utilisé par défaut. Fournissez un bouton de fermeture, et utilisez `initialFocusRef` si un contrôle précis doit recevoir le focus. Le panneau s'adapte à la largeur de l'écran.
+
+```tsx
+<Drawer open={open} title="Filters" onClose={() => setOpen(false)}>
+  <button onClick={() => setOpen(false)}>Close</button>
+</Drawer>
+```

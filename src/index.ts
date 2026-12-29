@@ -10,3 +10,5 @@ export { KpiCard } from './KpiCard.js';
 export type { KpiCardProps } from './KpiCard.js';
 export { Modal } from './Modal.js';
 export type { ModalProps } from './Modal.js';
+export { Drawer } from './Drawer.js';
+export type { DrawerProps } from './Drawer.js';
