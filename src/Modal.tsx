@@ -5,11 +5,12 @@ export interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
   initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /** A controlled modal. The browser manages focus containment while it is open. */
-export function Modal({ open, title, onClose, children, initialFocusRef }: ModalProps) {
+export function Modal({ open, title, onClose, children, initialFocusRef, className }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -23,7 +24,7 @@ export function Modal({ open, title, onClose, children, initialFocusRef }: Modal
       if (previous?.isConnected) previous.focus();
     };
   }, [open, initialFocusRef]);
-  return <dialog ref={dialog} className="rf-modal" aria-labelledby={titleId}
+  return <dialog ref={dialog} className={["rf-modal", className].filter(Boolean).join(" ")} aria-labelledby={titleId}
     onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <h2 id={titleId}>{title}</h2>
     {children}
