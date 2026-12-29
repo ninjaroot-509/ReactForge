@@ -16,3 +16,5 @@ export { BarChart } from './BarChart.js';
 export type { BarChartItem, BarChartProps } from './BarChart.js';
 export { SidebarNav } from './SidebarNav.js';
 export type { SidebarNavItem, SidebarNavProps } from './SidebarNav.js';
+export { DashboardGrid } from './DashboardGrid.js';
+export type { DashboardGridProps } from './DashboardGrid.js';

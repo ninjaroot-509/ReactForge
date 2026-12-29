@@ -55,3 +55,6 @@
 .rf-sidebar-links a[aria-current='page'] { font-weight: 700; border-inline-start: 0.2rem solid var(--rf-color-accent); }
 .rf-sidebar-links a:focus-visible { outline: 2px solid var(--rf-color-accent); outline-offset: 2px; }
 @media (min-width: 48rem) { .rf-sidebar-desktop { display: block; } .rf-sidebar-toggle { display: none; } }
+
+.rf-dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; align-items: start; }
+.rf-dashboard-grid > * { min-width: 0; }
