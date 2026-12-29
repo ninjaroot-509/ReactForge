@@ -31,6 +31,9 @@ jobs:
       - name: Run functional tests
         run: npm test
       - name: Test browser theme and focus
-        run: npm run test:browser
+        run: |
+          for attempt in 1 2 3; do
+            npm run test:browser
+          done
       - name: Build library
         run: npm run build

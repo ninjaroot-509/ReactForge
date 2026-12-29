@@ -33,7 +33,11 @@ export async function waitForChrome(chrome, profile, { timeoutMs = 20000, pollMs
       }
       try {
         const port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
-        if (/^\d+$/.test(port) && Number(port) > 0 && Number(port) <= 65535) return port;
+        if (/^\d+$/.test(port) && Number(port) > 0 && Number(port) <= 65535) {
+          await new Promise(resolve => setTimeout(resolve, 200));
+          const announced = stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
+          return { port, stderrPortPresent: !!announced, portsMatch: announced ? announced[1] === port : null };
+        }
       } catch (error) { if (error.code !== 'ENOENT') throw error; }
       await new Promise(resolve => setTimeout(resolve, pollMs));
     }

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { access, mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { createServer } from 'node:net';
 import { waitForChrome } from './chrome-startup.mjs';
 
@@ -24,19 +24,23 @@ async function freePort() {
 }
 
 test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45000 }, async () => {
-  const path = await chromePath(); const profile = await mkdtemp(join(tmpdir(), 'reactforge-chrome-')); const port = await freePort();
+  const path = await chromePath(); console.log(`Browser executable: ${basename(await realpath(path))}`); const profile = await mkdtemp(join(tmpdir(), 'reactforge-chrome-')); const port = await freePort();
   const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
   let chrome; let ws;
   try {
     await until(async () => (await fetch(`http://127.0.0.1:${port}/browser-tests/theme.html`)).ok, 'Vite did not start');
-    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/browser-tests/theme.html`], { stdio: ['ignore', 'ignore', 'pipe'] });
-    const debugPort = await waitForChrome(chrome, profile);
+    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const startup = await waitForChrome(chrome, profile);
+    console.log(`DevTools file present: true; stderr announcement present: ${startup.stderrPortPresent}; ports match: ${startup.portsMatch ?? 'unknown'}`);
+    assert.notEqual(startup.portsMatch, false, 'DevTools startup signals disagree');
+    const debugPort = startup.port;
     const page = await until(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find(entry => entry.type === 'page'), 'Page not available');
     ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     let id = 0; const pending = new Map();
     ws.onmessage = event => { const result = JSON.parse(event.data); if (!result.id) return; const pair = pending.get(result.id); if (!pair) return; pending.delete(result.id); result.error ? pair.reject(new Error(result.error.message)) : pair.resolve(result.result); };
     const call = (method, params = {}) => new Promise((resolve, reject) => { const current = ++id; pending.set(current, { resolve, reject }); ws.send(JSON.stringify({ id: current, method, params })); });
     const evaluate = async expression => { const result = await call('Runtime.evaluate', { expression, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.text); return result.result.value; };
+    await call('Page.navigate', { url: `http://127.0.0.1:${port}/browser-tests/theme.html` });
     await until(() => evaluate('!!document.querySelector("#open")'), 'React did not render');
     const contrast = `(a,b)=>{const lum=c=>{const x=c.match(/\\d+/g).slice(0,3).map(n=>{n=Number(n)/255;return n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4});return .2126*x[0]+.7152*x[1]+.0722*x[2]};let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}`;
     await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
