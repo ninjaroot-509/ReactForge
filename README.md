@@ -113,3 +113,14 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
 ```tsx
 <SidebarNav label="Main navigation" items={[{ label: 'Home', href: '/', current: true }, { label: 'Reports', href: '/reports' }]} />
 ```
+
+## DashboardGrid
+
+`DashboardGrid` compose les cartes et graphiques dans une grille qui s'adapte à l'espace disponible. L'ordre visuel suit l'ordre des éléments fournis, qui reste aussi l'ordre de lecture et de tabulation. Choisissez un libellé décrivant le groupe.
+
+```tsx
+<DashboardGrid label="Overview">
+  <KpiCard label="Orders" value={42} />
+  <BarChart title="Sales" items={[{ label: 'East', value: 12 }]} />
+</DashboardGrid>
+```
