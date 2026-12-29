@@ -46,6 +46,8 @@ Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loa
 
 La sélection reste visible si le filtre ne la contient pas. Les options peuvent être désactivées avec `disabled`.
 
+Pour un formulaire HTML, `name` inclut la valeur sélectionnée dans les données soumises, `required` active la validation native et `disabled` désactive les deux contrôles.
+
 ## DateRange
 
 `DateRange` utilise deux champs natifs contrôlés ; les dates sont des chaînes `YYYY-MM-DD` ou vides. Les valeurs invalides, hors bornes ou inversées sont signalées. `min` et `max` sont facultatifs et doivent être des dates valides ; les messages peuvent être personnalisés. Le parent reste responsable de refuser une plage invalide à la soumission.
