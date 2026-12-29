@@ -12,3 +12,5 @@ export { Modal } from './Modal.js';
 export type { ModalProps } from './Modal.js';
 export { Drawer } from './Drawer.js';
 export type { DrawerProps } from './Drawer.js';
+export { BarChart } from './BarChart.js';
+export type { BarChartItem, BarChartProps } from './BarChart.js';
