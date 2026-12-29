@@ -55,14 +55,49 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 30
       const mobileFocus = await evaluate(`(()=>{const a=document.activeElement, c=${contrast};return {correct:a.matches('.rf-sidebar-toggle'), style:getComputedStyle(a).outlineStyle, ring:c(getComputedStyle(a).outlineColor,getComputedStyle(document.querySelector('#theme')).backgroundColor)}})()`);
       assert.ok(mobileFocus.correct && mobileFocus.style !== 'none' && mobileFocus.ring >= 3, JSON.stringify(mobileFocus));
     }
-    await evaluate("document.querySelector('#open').click()");
+    await evaluate("document.querySelector('#open').focus(); document.querySelector('#open').click()");
     await until(() => evaluate("document.querySelector('#close').closest('dialog').open"), 'Dialog did not open');
     for (const dark of [false, true, false]) {
       await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
-      const result = await evaluate(`(()=>{const b=document.querySelector('#close'), d=b.closest('dialog'), a=d.querySelector('a'), c=${contrast};return {open:d.open, focus:document.activeElement===b, outline:getComputedStyle(b).outlineStyle, text:c(getComputedStyle(d).color,getComputedStyle(d).backgroundColor), link:c(getComputedStyle(a).color,getComputedStyle(d).backgroundColor), ring:c(getComputedStyle(b).outlineColor,getComputedStyle(d).backgroundColor)}})()`);
+      const result = await evaluate(`(()=>{const b=document.querySelector('#modal-focus'), d=b.closest('dialog'), a=d.querySelector('a'), c=${contrast};return {open:d.open, focus:document.activeElement===b, outline:getComputedStyle(b).outlineStyle, text:c(getComputedStyle(d).color,getComputedStyle(d).backgroundColor), link:c(getComputedStyle(a).color,getComputedStyle(d).backgroundColor), ring:c(getComputedStyle(b).outlineColor,getComputedStyle(d).backgroundColor)}})()`);
       assert.ok(result.open && result.focus && result.outline !== 'none', JSON.stringify(result));
       assert.ok(result.text >= 4.5 && result.link >= 4.5 && result.ring >= 3, JSON.stringify(result));
     }
+    const key = async (name, code, keyCode, modifiers = 0) => {
+      await call('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: keyCode, modifiers });
+      await call('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: keyCode, modifiers });
+    };
+    // The modal is already open with the explicit initial target focused.
+    await key('Tab', 'Tab', 9, 8);
+    assert.equal(await evaluate('document.activeElement.id'), 'close');
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate('document.activeElement.id'), 'modal-focus');
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate("document.activeElement.getAttribute('href')"), '#details');
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate("['open','open-drawer'].includes(document.activeElement.id)"), false);
+    await key('Escape', 'Escape', 27);
+    await until(() => evaluate("!document.querySelector('#close').closest('dialog').open"), 'Modal did not close');
+    assert.equal(await evaluate('document.activeElement.id'), 'open');
+    await evaluate("document.querySelector('#open-drawer').focus(); document.querySelector('#open-drawer').click()");
+    await until(() => evaluate("document.querySelector('#drawer-focus').closest('dialog').open"), 'Drawer did not open');
+    assert.equal(await evaluate('document.activeElement.id'), 'drawer-focus');
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    assert.equal(await evaluate("document.querySelector('#drawer-focus').closest('dialog').open && document.activeElement.id === 'drawer-focus'"), true);
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await key('Tab', 'Tab', 9, 8);
+    assert.equal(await evaluate('document.activeElement.id'), 'drawer-close');
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate('document.activeElement.id'), 'drawer-focus');
+    await key('Tab', 'Tab', 9);
+    assert.equal(await evaluate("['open','open-drawer'].includes(document.activeElement.id)"), false);
+    await key('Escape', 'Escape', 27);
+    await until(() => evaluate("!document.querySelector('#drawer-focus').closest('dialog').open"), 'Drawer did not close');
+    assert.equal(await evaluate('document.activeElement.id'), 'open-drawer');
+    await evaluate("document.querySelector('.rf-sidebar-toggle').focus(); document.querySelector('.rf-sidebar-toggle').click()");
+    await until(() => evaluate("document.querySelector('.rf-sidebar-toggle').nextElementSibling.open"), 'Mobile navigation did not open');
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate("!document.querySelector('.rf-sidebar-toggle').nextElementSibling.open && document.activeElement.matches('.rf-sidebar-desktop a[aria-current=page]')"), 'Focus did not transfer on resize');
   } finally {
     ws?.close(); chrome?.kill(); vite.kill();
     await delay(300); await rm(profile, { recursive: true, force: true });

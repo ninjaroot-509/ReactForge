@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Modal } from '../src/Modal';
+import { Drawer } from '../src/Drawer';
 import { SidebarNav } from '../src/SidebarNav';
 import '../src/tokens.css';
 function Example() {
   const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const modalFocus = useRef<HTMLButtonElement>(null);
+  const drawerFocus = useRef<HTMLButtonElement>(null);
   return <div id="theme" style={{ background: 'var(--rf-color-surface)' }}>
     <SidebarNav label="Main" items={[{ label: 'Home', href: '#home', current: true }]} />
     <button id="open" onClick={() => setOpen(true)}>Open dialog</button>
-    <Modal open={open} title="Example" onClose={() => setOpen(false)}><button id="close" onClick={() => setOpen(false)}>Close</button><a href="#details">Details</a></Modal>
+    <Modal open={open} title="Example" initialFocusRef={modalFocus} onClose={() => setOpen(false)}><button id="close" onClick={() => setOpen(false)}>Close</button><button id="modal-focus" ref={modalFocus}>Initial</button><a href="#details">Details</a></Modal>
+    <button id="open-drawer" onClick={() => setDrawerOpen(true)}>Open drawer</button>
+    <Drawer open={drawerOpen} title="Drawer" initialFocusRef={drawerFocus} onClose={() => setDrawerOpen(false)}><button id="drawer-close" onClick={() => setDrawerOpen(false)}>Close</button><button id="drawer-focus" ref={drawerFocus}>Initial</button></Drawer>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<Example />);
