@@ -66,10 +66,10 @@ Pour un formulaire HTML, `name` inclut la valeur sélectionnée dans les donnée
 
 ## KpiCard
 
-`KpiCard` présente une mesure et son contexte facultatif dans une région nommée. Formatez la valeur et le contexte dans la langue de votre application.
+`KpiCard` présente une mesure et son contexte facultatif dans une région nommée. Formatez la valeur et le contexte dans la langue de votre application. Pour une valeur `null` ou `undefined`, le texte « No data » est affiché ; personnalisez-le avec `missingValueLabel`. La valeur numérique zéro reste affichée.
 
 ```tsx
-<KpiCard label="Revenue" value="$1,250" context="Up 5% this month" />
+<KpiCard label="Revenue" value={null} missingValueLabel="Aucune donnée" context="Mise à jour en attente" />
 ```
 
 ## Plan de travail
