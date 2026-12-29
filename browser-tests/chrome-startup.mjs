@@ -16,7 +16,12 @@ export function summarizeChromeStderr(stderr) {
 
 export async function waitForChrome(chrome, profile, { timeoutMs = 20000, pollMs = 100 } = {}) {
   let stderr = '';
-  chrome.stderr?.on('data', chunk => { stderr = (stderr + chunk.toString()).slice(-8192); });
+  const startedAt = Date.now();
+  let announcedAt = null;
+  chrome.stderr?.on('data', chunk => {
+    stderr = (stderr + chunk.toString()).slice(-8192);
+    if (announcedAt === null && /DevTools listening on ws:\/\/127\.0\.0\.1:\d+\//.test(stderr)) announcedAt = Date.now();
+  });
   let exited = null;
   let spawnFailed = false;
   const onError = () => { spawnFailed = true; };
@@ -34,13 +39,14 @@ export async function waitForChrome(chrome, profile, { timeoutMs = 20000, pollMs
       try {
         const port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
         if (/^\d+$/.test(port) && Number(port) > 0 && Number(port) <= 65535) {
+          const fileAt = Date.now();
           await new Promise(resolve => setTimeout(resolve, 200));
           const announced = stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
-          return { port, stderrPortPresent: !!announced, portsMatch: announced ? announced[1] === port : null };
+          return { port, stderrPortPresent: !!announced, portsMatch: announced ? announced[1] === port : null, fileDelayMs: fileAt - startedAt, stderrDelayMs: announcedAt === null ? null : announcedAt - startedAt };
         }
       } catch (error) { if (error.code !== 'ENOENT') throw error; }
       await new Promise(resolve => setTimeout(resolve, pollMs));
     }
-    throw new Error(`Timed out waiting for Chrome DevTools after ${timeoutMs}ms; ${summarizeChromeStderr(stderr)}`);
+    throw new Error(`Timed out waiting for Chrome DevTools file after ${timeoutMs}ms; stderr announcement delay: ${announcedAt === null ? 'unavailable' : `${announcedAt - startedAt}ms`}; ${summarizeChromeStderr(stderr)}`);
   } finally { chrome.removeListener('exit', onExit); chrome.removeListener('error', onError); }
 }

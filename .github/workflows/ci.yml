@@ -32,8 +32,12 @@ jobs:
         run: npm test
       - name: Test browser theme and focus
         run: |
-          for attempt in 1 2 3; do
-            npm run test:browser
+          status=0
+          for attempt in 1 2; do
+            for sequence in direct blank; do
+              RF_STARTUP_SEQUENCE="$sequence" npm run test:browser || status=1
+            done
           done
+          exit "$status"
       - name: Build library
         run: npm run build

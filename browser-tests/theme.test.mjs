@@ -29,9 +29,12 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
   let chrome; let ws;
   try {
     await until(async () => (await fetch(`http://127.0.0.1:${port}/browser-tests/theme.html`)).ok, 'Vite did not start');
-    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const sequence = process.env.RF_STARTUP_SEQUENCE ?? 'blank';
+    assert.ok(['direct', 'blank'].includes(sequence), 'Invalid startup sequence');
+    const fixture = `http://127.0.0.1:${port}/browser-tests/theme.html`;
+    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, sequence === 'direct' ? fixture : 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
     const startup = await waitForChrome(chrome, profile);
-    console.log(`DevTools file present: true; stderr announcement present: ${startup.stderrPortPresent}; ports match: ${startup.portsMatch ?? 'unknown'}`);
+    console.log(`Startup sequence: ${sequence}; file delay ms: ${startup.fileDelayMs}; stderr delay ms: ${startup.stderrDelayMs ?? 'unavailable'}; ports match: ${startup.portsMatch ?? 'unknown'}`);
     assert.notEqual(startup.portsMatch, false, 'DevTools startup signals disagree');
     const debugPort = startup.port;
     const page = await until(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find(entry => entry.type === 'page'), 'Page not available');
@@ -40,7 +43,7 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     ws.onmessage = event => { const result = JSON.parse(event.data); if (!result.id) return; const pair = pending.get(result.id); if (!pair) return; pending.delete(result.id); result.error ? pair.reject(new Error(result.error.message)) : pair.resolve(result.result); };
     const call = (method, params = {}) => new Promise((resolve, reject) => { const current = ++id; pending.set(current, { resolve, reject }); ws.send(JSON.stringify({ id: current, method, params })); });
     const evaluate = async expression => { const result = await call('Runtime.evaluate', { expression, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.text); return result.result.value; };
-    await call('Page.navigate', { url: `http://127.0.0.1:${port}/browser-tests/theme.html` });
+    if (sequence === 'blank') await call('Page.navigate', { url: fixture });
     await until(() => evaluate('!!document.querySelector("#open")'), 'React did not render');
     const contrast = `(a,b)=>{const lum=c=>{const x=c.match(/\\d+/g).slice(0,3).map(n=>{n=Number(n)/255;return n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4});return .2126*x[0]+.7152*x[1]+.0722*x[2]};let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}`;
     await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
