@@ -105,3 +105,11 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
 ```tsx
 <BarChart title="Sales" items={[{ label: 'East', value: 12 }, { label: 'West', value: 0 }]} />
 ```
+
+## SidebarNav
+
+`SidebarNav` présente des liens natifs, en colonne sur grand écran et dans un panneau modal sur petit écran. Marquez la page active avec `current: true`. Les libellés d'ouverture et de fermeture peuvent être traduits. Sur mobile, Échap ferme le panneau et le focus revient au bouton d'ouverture ; la navigation vers un lien reste gérée par le navigateur.
+
+```tsx
+<SidebarNav label="Main navigation" items={[{ label: 'Home', href: '/', current: true }, { label: 'Reports', href: '/reports' }]} />
+```
