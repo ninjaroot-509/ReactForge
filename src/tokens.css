@@ -36,6 +36,8 @@
 .rf-kpi-card p { margin-top: 0.5rem; }
 
 .rf-modal { color: var(--rf-color-text); background: var(--rf-color-surface); border: 1px solid var(--rf-color-border); border-radius: 0.5rem; padding: 1.5rem; max-width: min(32rem, calc(100vw - 2rem)); }
+.rf-modal a { color: var(--rf-color-accent); }
+.rf-modal :focus-visible { outline: 2px solid var(--rf-color-accent); outline-offset: 2px; }
 .rf-modal::backdrop { background: rgba(0, 0, 0, 0.55); }
 
 .rf-modal.rf-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; box-sizing: border-box; height: 100dvh; max-height: 100dvh; width: min(24rem, 100vw); max-width: 100vw; border-radius: 0; overflow-y: auto; }
