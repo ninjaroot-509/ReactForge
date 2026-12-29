@@ -4,12 +4,13 @@ Bibliothèque de composants dashboard React sous licence MIT. Le premier composa
 
 ## Développement
 
-Node.js 22.13+ ou 24+ est requis.
+Node.js 22.13+ ou 24+ est requis. Le test navigateur utilise Chrome ou Chromium déjà installé ; définissez `CHROME_PATH` si son emplacement ne figure pas parmi les chemins usuels.
 
 ```sh
 npm ci
 node --test setup.test.mjs
 npm test
+npm run test:browser
 npm run build
 ```
 

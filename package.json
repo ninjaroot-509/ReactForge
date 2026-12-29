@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json && tsc -p tsconfig.consumer.json"
+    "build": "tsc --noEmit && vite build && tsc -p tsconfig.build.json && tsc -p tsconfig.consumer.json",
+    "test:browser": "node --test browser-tests/theme.test.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

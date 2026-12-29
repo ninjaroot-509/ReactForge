@@ -30,5 +30,7 @@ jobs:
         run: node --test setup.test.mjs
       - name: Run functional tests
         run: npm test
+      - name: Test browser theme and focus
+        run: npm run test:browser
       - name: Build library
         run: npm run build
