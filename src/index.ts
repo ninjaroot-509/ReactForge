@@ -8,3 +8,5 @@ export { TextField } from './TextField.js';
 export type { TextFieldProps } from './TextField.js';
 export { KpiCard } from './KpiCard.js';
 export type { KpiCardProps } from './KpiCard.js';
+export { Modal } from './Modal.js';
+export type { ModalProps } from './Modal.js';

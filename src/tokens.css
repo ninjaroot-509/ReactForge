@@ -32,3 +32,6 @@
 .rf-kpi-card dl, .rf-kpi-card dd, .rf-kpi-card p { margin: 0; }
 .rf-kpi-card dd { font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; }
 .rf-kpi-card p { margin-top: 0.5rem; }
+
+.rf-modal { color: var(--rf-color-text); background: var(--rf-color-surface); border: 1px solid var(--rf-color-border); border-radius: 0.5rem; padding: 1.5rem; max-width: min(32rem, calc(100vw - 2rem)); }
+.rf-modal::backdrop { background: rgba(0, 0, 0, 0.55); }

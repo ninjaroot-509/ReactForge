@@ -77,3 +77,13 @@ Pour un formulaire HTML, `name` inclut la valeur sélectionnée dans les donnée
 Stack : React, TypeScript, Vite, Storybook, Vitest, Playwright. Objectif : bibliothèque de composants dashboard avec DataTable (filtres, tri, pagination), date range, select recherche, formulaires, modal/drawer, sidebar/layout/KPI, graphiques accessibles et états loading/empty/error. Le MVP prévoit des design tokens et une DataTable accessible, documentée et testée. Les composants indépendants seront ajoutés progressivement.
 
 Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes et le focus.
+
+## Modal
+
+`Modal` est contrôlée par `open`. Fournissez un titre, une fonction `onClose` qui met `open` à `false`, et un bouton de fermeture dans le contenu. La boîte native `showModal()` confine le focus ; Échap appelle `onClose` et la fermeture rend le focus à l'élément actif précédent. Passez `initialFocusRef` pour choisir un contrôle initial dans la modale ; sinon le navigateur choisit le focus initial.
+
+```tsx
+<Modal open={open} title="Confirm" onClose={() => setOpen(false)}>
+  <button onClick={() => setOpen(false)}>Close</button>
+</Modal>
+```
