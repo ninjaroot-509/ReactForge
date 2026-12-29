@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
+import { waitForChrome } from './chrome-startup.mjs';
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(fn, message) {
@@ -22,14 +23,14 @@ async function freePort() {
   const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port;
 }
 
-test('dialog and sidebar retain theme contrast and visible focus', { timeout: 30000 }, async () => {
+test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45000 }, async () => {
   const path = await chromePath(); const profile = await mkdtemp(join(tmpdir(), 'reactforge-chrome-')); const port = await freePort();
   const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
   let chrome; let ws;
   try {
     await until(async () => (await fetch(`http://127.0.0.1:${port}/browser-tests/theme.html`)).ok, 'Vite did not start');
-    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/browser-tests/theme.html`], { stdio: 'ignore' });
-    const debugPort = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0], 'Chrome did not start');
+    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/browser-tests/theme.html`], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const debugPort = await waitForChrome(chrome, profile);
     const page = await until(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find(entry => entry.type === 'page'), 'Page not available');
     ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
     let id = 0; const pending = new Map();
