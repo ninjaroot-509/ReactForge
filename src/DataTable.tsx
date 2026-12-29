@@ -39,6 +39,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
   const visible = size ? sorted.slice(currentPage * size, (currentPage + 1) * size) : sorted;
   return <>
     {filter && <label>{filter.label} <input type="search" value={query} onChange={(event) => (setQuery(event.target.value), setPage(0))} /></label>}
+    <div className="rf-table-scroll" role="region" aria-label={caption} tabIndex={0}>
     <table className="rf-table">
     <caption>{caption}</caption>
     <thead><tr>{columns.map((column) => <th key={column.id} scope="col" aria-sort={active?.id === column.id ? sort?.direction : undefined}>
@@ -50,6 +51,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
       ? <span role="status">{state.message}</span>
       : <><span role="alert">{state.message}</span>{state.onRetry && <button type="button" onClick={state.onRetry}>{state.retryLabel ?? 'Retry'}</button>}</>}</td></tr> : visible.length ? visible.map((row) => <tr key={rowKey(row)}>{columns.map((column) => <td key={column.id}>{column.render(row)}</td>)}</tr>) : <tr><td colSpan={columns.length}>{emptyMessage}</td></tr>}</tbody>
   </table>
+    </div>
     {size && !state && <nav aria-label={`${caption} pagination`}>
       <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
       <span aria-live="polite">Page {currentPage + 1} of {pageCount}</span>

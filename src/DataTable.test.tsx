@@ -11,6 +11,7 @@ test('sorts with the keyboard and keeps focus on the header', async () => {
   const button = screen.getByRole('button', { name: 'Name' });
   const values = () => within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row').map((row) => row.textContent);
   await user.tab();
+  await user.tab();
   expect(button).toHaveFocus();
   await user.keyboard('{Enter}');
   expect(values()).toEqual(['Ada', 'Mia', 'Zoe']);
@@ -89,4 +90,14 @@ test('announces loading and errors and allows retry without showing stale rows',
   expect(retry).toHaveBeenCalledOnce();
   rerender(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} />);
   expect(screen.getByText('Zoe')).toBeInTheDocument();
+});
+
+
+test('provides a named keyboard-focusable table scroll region', async () => {
+  const user = userEvent.setup();
+  render(<DataTable caption="People" columns={columns} rows={rows} rowKey={(row) => row.id} />);
+  const region = screen.getByRole('region', { name: 'People' });
+  expect(within(region).getByRole('table', { name: 'People' })).toBeInTheDocument();
+  await user.tab();
+  expect(region).toHaveFocus();
 });
