@@ -15,7 +15,7 @@ npm run build
 
 ## DataTable
 
-Fournissez une légende, des lignes avec une clé stable et des colonnes avec un identifiant unique. Une colonne devient triable quand elle fournit `compare`. Le tri est stable pour les valeurs égales ; activer le bouton de l'en-tête inverse le sens. Les boutons sont accessibles au clavier et `aria-sort` indique le tri actif.
+Fournissez une légende, des lignes avec une clé stable et des colonnes avec un identifiant unique. Une colonne devient triable quand elle fournit `compare`. Le tri est stable pour les valeurs égales ; activer le bouton de l'en-tête inverse le sens. Les boutons sont accessibles au clavier et `aria-sort` indique le tri actif. Une région nommée et accessible au clavier permet de faire défiler horizontalement les tables larges.
 
 ```tsx
 import { DataTable } from './src';
