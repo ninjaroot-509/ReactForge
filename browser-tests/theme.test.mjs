@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer } from 'node:net';
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(fn, message) {
+  for (let i = 0; i < 100; i++) { try { const value = await fn(); if (value) return value; } catch {} await delay(100); }
+  throw new Error(message);
+}
+async function chromePath() {
+  for (const path of [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean)) {
+    try { await access(path); return path; } catch {}
+  }
+  throw new Error('Chrome or Chromium is required; set CHROME_PATH to an installed browser');
+}
+async function freePort() {
+  const server = createServer(); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port;
+}
+
+test('dialog and sidebar retain theme contrast and visible focus', { timeout: 30000 }, async () => {
+  const path = await chromePath(); const profile = await mkdtemp(join(tmpdir(), 'reactforge-chrome-')); const port = await freePort();
+  const vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+  let chrome; let ws;
+  try {
+    await until(async () => (await fetch(`http://127.0.0.1:${port}/browser-tests/theme.html`)).ok, 'Vite did not start');
+    chrome = spawn(path, ['--headless=new', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/browser-tests/theme.html`], { stdio: 'ignore' });
+    const debugPort = await until(async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0], 'Chrome did not start');
+    const page = await until(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json()).find(entry => entry.type === 'page'), 'Page not available');
+    ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
+    let id = 0; const pending = new Map();
+    ws.onmessage = event => { const result = JSON.parse(event.data); if (!result.id) return; const pair = pending.get(result.id); if (!pair) return; pending.delete(result.id); result.error ? pair.reject(new Error(result.error.message)) : pair.resolve(result.result); };
+    const call = (method, params = {}) => new Promise((resolve, reject) => { const current = ++id; pending.set(current, { resolve, reject }); ws.send(JSON.stringify({ id: current, method, params })); });
+    const evaluate = async expression => { const result = await call('Runtime.evaluate', { expression, returnByValue: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.text); return result.result.value; };
+    await until(() => evaluate('!!document.querySelector("#open")'), 'React did not render');
+    const contrast = `(a,b)=>{const lum=c=>{const x=c.match(/\\d+/g).slice(0,3).map(n=>{n=Number(n)/255;return n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4});return .2126*x[0]+.7152*x[1]+.0722*x[2]};let x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}`;
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    const tab = async () => { await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); };
+    for (const dark of [false, true, false]) {
+      await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
+      const sidebarContrast = await evaluate(`(${contrast})(getComputedStyle(document.querySelector('.rf-sidebar-links a')).color,getComputedStyle(document.querySelector('#theme')).backgroundColor)`);
+      assert.ok(sidebarContrast >= 4.5, `sidebar text contrast: ${sidebarContrast}`);
+      await evaluate("document.body.tabIndex=-1; document.body.focus()"); await tab();
+      const desktopFocus = await evaluate(`(()=>{const a=document.activeElement, c=${contrast}; return { correct:a.matches('.rf-sidebar-links a'), style:getComputedStyle(a).outlineStyle, ring:c(getComputedStyle(a).outlineColor,getComputedStyle(document.querySelector('#theme')).backgroundColor)};})()`);
+      assert.ok(desktopFocus.correct && desktopFocus.style !== 'none' && desktopFocus.ring >= 3, JSON.stringify(desktopFocus));
+    }
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    for (const dark of [false, true]) {
+      await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
+      await evaluate("document.body.tabIndex=-1; document.body.focus()"); await tab();
+      const mobileFocus = await evaluate(`(()=>{const a=document.activeElement, c=${contrast};return {correct:a.matches('.rf-sidebar-toggle'), style:getComputedStyle(a).outlineStyle, ring:c(getComputedStyle(a).outlineColor,getComputedStyle(document.querySelector('#theme')).backgroundColor)}})()`);
+      assert.ok(mobileFocus.correct && mobileFocus.style !== 'none' && mobileFocus.ring >= 3, JSON.stringify(mobileFocus));
+    }
+    await evaluate("document.querySelector('#open').click()");
+    await until(() => evaluate("document.querySelector('#close').closest('dialog').open"), 'Dialog did not open');
+    for (const dark of [false, true, false]) {
+      await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
+      const result = await evaluate(`(()=>{const b=document.querySelector('#close'), d=b.closest('dialog'), a=d.querySelector('a'), c=${contrast};return {open:d.open, focus:document.activeElement===b, outline:getComputedStyle(b).outlineStyle, text:c(getComputedStyle(d).color,getComputedStyle(d).backgroundColor), link:c(getComputedStyle(a).color,getComputedStyle(d).backgroundColor), ring:c(getComputedStyle(b).outlineColor,getComputedStyle(d).backgroundColor)}})()`);
+      assert.ok(result.open && result.focus && result.outline !== 'none', JSON.stringify(result));
+      assert.ok(result.text >= 4.5 && result.link >= 4.5 && result.ring >= 3, JSON.stringify(result));
+    }
+  } finally {
+    ws?.close(); chrome?.kill(); vite.kill();
+    await delay(300); await rm(profile, { recursive: true, force: true });
+  }
+});
