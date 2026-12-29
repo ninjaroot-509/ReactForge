@@ -97,3 +97,11 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
   <button onClick={() => setOpen(false)}>Close</button>
 </Drawer>
 ```
+
+## BarChart
+
+`BarChart` affiche des valeurs finies et positives ou nulles avec un tableau accessible reprenant les mêmes données. Les valeurs négatives ou non finies affichent un message d'erreur ; une liste vide affiche un état vide. Les textes et `formatValue` peuvent être adaptés à la langue et aux unités.
+
+```tsx
+<BarChart title="Sales" items={[{ label: 'East', value: 12 }, { label: 'West', value: 0 }]} />
+```
