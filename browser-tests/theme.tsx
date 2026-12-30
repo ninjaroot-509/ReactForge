@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BarChart } from '../src/BarChart';
 import { Modal } from '../src/Modal';
 import { Drawer } from '../src/Drawer';
 import { SidebarNav } from '../src/SidebarNav';
@@ -10,6 +11,7 @@ function Example() {
   const modalFocus = useRef<HTMLButtonElement>(null);
   const drawerFocus = useRef<HTMLButtonElement>(null);
   return <div id="theme" style={{ background: 'var(--rf-color-surface)' }}>
+    <div id="chart-container" style={{width: 280}}><BarChart title="Revenue" items={[{label: "InternationalRevenueWithAnUnbrokenLabel", value: 1234567890}]} /></div>
     <SidebarNav label="Main" items={[{ label: 'Home', href: '#home', current: true }]} />
     <button id="open" onClick={() => setOpen(true)}>Open dialog</button>
     <Modal open={open} title="Example" initialFocusRef={modalFocus} onClose={() => setOpen(false)}><button id="close" onClick={() => setOpen(false)}>Close</button><button id="modal-focus" ref={modalFocus}>Initial</button><a href="#details">Details</a></Modal>

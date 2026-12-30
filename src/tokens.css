@@ -46,10 +46,11 @@
 .rf-bar-chart { margin: 0; color: var(--rf-color-text); }
 .rf-bar-chart figcaption { font-weight: 600; }
 .rf-bar-chart-bars { display: grid; gap: 0.5rem; margin: 1rem 0; }
-.rf-bar-chart-row { display: grid; grid-template-columns: minmax(4rem, 1fr) minmax(0, 3fr) auto; gap: 0.5rem; align-items: center; }
+.rf-bar-chart-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, auto); gap: 0.5rem; align-items: center; }
+.rf-bar-chart-row > span { min-width: 0; overflow-wrap: anywhere; }
 .rf-bar-chart-track { background: var(--rf-color-border); height: 1rem; }
 .rf-bar-chart-bar { display: block; height: 100%; background: var(--rf-color-accent); }
-.rf-bar-chart table { border-collapse: collapse; width: 100%; }
+.rf-bar-chart table { border-collapse: collapse; width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
 .rf-bar-chart th, .rf-bar-chart td { border-bottom: 1px solid var(--rf-color-border); padding: 0.5rem; text-align: left; }
 
 .rf-sidebar-desktop { display: none; }

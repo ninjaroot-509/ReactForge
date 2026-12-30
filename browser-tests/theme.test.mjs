@@ -50,6 +50,8 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
       assert.ok(desktopFocus.correct && desktopFocus.style !== 'none' && desktopFocus.ring >= 3, JSON.stringify(desktopFocus));
     }
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    const chartOverflow = await evaluate("document.querySelector('#chart-container').scrollWidth > document.querySelector('#chart-container').clientWidth");
+    assert.equal(chartOverflow, false, 'chart must fit a narrow container with long labels');
     for (const dark of [false, true]) {
       await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
       await evaluate("document.body.tabIndex=-1; document.body.focus()"); await tab();
