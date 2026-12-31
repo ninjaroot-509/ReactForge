@@ -18,3 +18,11 @@ test('labels the input, supports keyboard entry, and associates help and errors'
   expect(input).toHaveAttribute('aria-invalid', 'false');
   expect(input).not.toHaveAttribute('aria-describedby');
 });
+
+test('combines external accessible descriptions with built-in help and errors', () => {
+  const { rerender } = render(<><p id="external-help">External guidance.</p><TextField label="Name" aria-describedby="external-help" description="Built-in help." error="Required." /></>);
+  const input = screen.getByRole('textbox', { name: 'Name' });
+  expect(input).toHaveAccessibleDescription('External guidance. Built-in help. Required.');
+  rerender(<><p id="external-help">External guidance.</p><TextField label="Name" aria-describedby="external-help" /></>);
+  expect(input).toHaveAccessibleDescription('External guidance.');
+});
