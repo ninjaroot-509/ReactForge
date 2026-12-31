@@ -101,3 +101,28 @@ test('provides a named keyboard-focusable table scroll region', async () => {
   await user.tab();
   expect(region).toHaveFocus();
 });
+
+test('does not filter or sort hidden rows while loading or displaying an error', async () => {
+  const user = userEvent.setup();
+  const matches = vi.fn((row: typeof rows[number], query: string) => row.name.toLowerCase().includes(query));
+  const compare = vi.fn((a: typeof rows[number], b: typeof rows[number]) => a.name.localeCompare(b.name));
+  const filter = { label: 'Filter', matches };
+  const sortableColumns = [{ ...columns[0], compare }];
+  const table = (data: typeof rows, state?: { status: 'loading'; message: string } | { status: 'error'; message: string }) =>
+    <DataTable caption="People" columns={sortableColumns} rows={data} rowKey={(row) => row.id} filter={filter} state={state} />;
+  const { rerender } = render(table(rows));
+  await user.type(screen.getByRole('searchbox', { name: 'Filter' }), 'a');
+  await user.click(screen.getByRole('button', { name: 'Name' }));
+  expect(screen.getByText('Ada')).toBeInTheDocument();
+  matches.mockClear(); compare.mockClear();
+  rerender(table([...rows], { status: 'loading', message: 'Loading' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Loading');
+  expect(matches).not.toHaveBeenCalled();
+  expect(compare).not.toHaveBeenCalled();
+  rerender(table([...rows], { status: 'error', message: 'Unavailable' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Unavailable');
+  expect(matches).not.toHaveBeenCalled();
+  expect(compare).not.toHaveBeenCalled();
+  rerender(table([...rows]));
+  expect(within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row').map(row => row.textContent)).toEqual(['Ada', 'Mia']);
+});
