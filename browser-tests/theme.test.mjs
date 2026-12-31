@@ -49,7 +49,14 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
       const desktopFocus = await evaluate(`(()=>{const a=document.activeElement, c=${contrast}; return { correct:a.matches('.rf-sidebar-links a'), style:getComputedStyle(a).outlineStyle, ring:c(getComputedStyle(a).outlineColor,getComputedStyle(document.querySelector('#theme')).backgroundColor)};})()`);
       assert.ok(desktopFocus.correct && desktopFocus.style !== 'none' && desktopFocus.ring >= 3, JSON.stringify(desktopFocus));
     }
+    await evaluate("document.querySelector('.rf-sidebar-desktop a[aria-current=page]').focus()");
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate("document.activeElement.matches('.rf-sidebar-toggle')"), 'Focus lost when desktop navigation disappears');
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    await evaluate("document.querySelector('#open').focus()");
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await delay(100);
+    assert.equal(await evaluate("document.activeElement.id"), 'open', 'Resize must not steal unrelated focus');
     for (const id of ['narrow-text', 'narrow-date', 'narrow-select']) {
       assert.equal(await evaluate(`(()=>{const el=document.getElementById('${id}');return el.scrollWidth>el.clientWidth})()`), false, `${id} must fit its container`);
     }
