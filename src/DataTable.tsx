@@ -22,16 +22,17 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
   const [sort, setSort] = useState<{ id: string; direction: 'ascending' | 'descending' } | null>(null);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
-  const filtered = useMemo(() => filter && query ? rows.filter((row) => filter.matches(row, query)) : rows, [rows, filter, query]);
+  const hasStatus = !!state;
+  const filtered = useMemo(() => !hasStatus && filter && query ? rows.filter((row) => filter.matches(row, query)) : rows, [rows, filter, query, hasStatus]);
   const active = columns.find((column) => column.id === sort?.id && column.compare);
   const sorted = useMemo(() => {
-    if (!active?.compare || !sort) return filtered;
+    if (hasStatus || !active?.compare || !sort) return filtered;
     const compare = active.compare;
     return filtered.map((row, index) => ({ row, index })).sort((a, b) => {
       const result = compare(a.row, b.row) * (sort.direction === 'ascending' ? 1 : -1);
       return result || a.index - b.index;
     }).map(({ row }) => row);
-  }, [filtered, active, sort]);
+  }, [filtered, active, sort, hasStatus]);
   const size = pageSize !== undefined && Number.isInteger(pageSize) && pageSize > 0 ? pageSize : undefined;
   const pageCount = size ? Math.max(1, Math.ceil(sorted.length / size)) : 1;
   const currentPage = Math.min(page, pageCount - 1);
