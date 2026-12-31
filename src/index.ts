@@ -20,3 +20,5 @@ export { DashboardGrid } from './DashboardGrid.js';
 export type { DashboardGridProps } from './DashboardGrid.js';
 export { Tabs } from './Tabs.js';
 export type { TabItem, TabsProps } from './Tabs.js';
+export { Accordion } from './Accordion.js';
+export type { AccordionItem, AccordionProps } from './Accordion.js';

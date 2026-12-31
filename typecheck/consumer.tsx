@@ -1,4 +1,4 @@
-import { DataTable, Tabs, type Column, type TabItem } from 'reactforge';
+import { Accordion, DataTable, Tabs, type AccordionItem, type Column, type TabItem } from 'reactforge';
 
 type Person = { id: string; name: string };
 const columns: Column<Person>[] = [{ id: 'name', header: 'Name', render: person => person.name }];
@@ -11,3 +11,7 @@ void invalid;
 const tabs: TabItem[] = [{ id: 'home', label: 'Home', content: 'Summary' }];
 const tabGroup = <Tabs label="Dashboard" items={tabs} />;
 void tabGroup;
+
+const disclosures: AccordionItem[] = [{ id: "details", title: "Details", content: "More information" }];
+const accordion = <Accordion label="Report" items={disclosures} />;
+void accordion;

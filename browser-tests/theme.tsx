@@ -4,6 +4,7 @@ import { BarChart } from '../src/BarChart';
 import { Modal } from '../src/Modal';
 import { TextField } from '../src/TextField';
 import { Tabs } from '../src/Tabs';
+import { Accordion } from '../src/Accordion';
 import { DateRange } from '../src/DateRange';
 import { SearchableSelect } from '../src/SearchableSelect';
 import { KpiCard } from '../src/KpiCard';
@@ -36,6 +37,10 @@ function Example() {
       {id: 'week', label: 'This week', content: <p>Weekly report</p>},
       {id: 'disabled', label: 'Unavailable', content: <p>Unavailable</p>, disabled: true},
       {id: 'month', label: 'This month', content: <p>Monthly report</p>},
+    ]} /></div>
+    <div id="accordion-container" style={{width: 200}}><Accordion label="Filters" items={[
+      {id: 'period', title: 'Period', content: <p>Period options</p>, defaultOpen: true},
+      {id: 'status', title: 'StatusWithAnExceptionallyLongUnbrokenLabelThatShouldWrap', content: <p>Status options</p>},
     ]} /></div>
     <button id="toggle-option" onClick={() => setOptionAvailable(!optionAvailable)}>Toggle option</button>
     <button id="toggle-option-disabled" onClick={() => setOptionDisabled(!optionDisabled)}>Toggle option disabled</button>

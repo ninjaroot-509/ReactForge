@@ -149,3 +149,14 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
   { id: 'activity', label: 'Activity', content: <p>Recent activity</p> },
 ]} />
 ```
+
+## Accordion
+
+`Accordion` regroupe des sections indépendantes que l'on peut ouvrir ou fermer avec la souris ou le clavier. Chaque élément doit avoir un identifiant unique, un titre et un contenu ; `defaultOpen` définit son état initial. Les sections ouvertes et fermées conservent leur contenu monté. Un groupe vide ne rend rien.
+
+```tsx
+<Accordion label="Report filters" items={[
+  { id: 'period', title: 'Period', content: <p>Choose a period</p>, defaultOpen: true },
+  { id: 'status', title: 'Status', content: <p>Choose statuses</p> },
+]} />
+```
