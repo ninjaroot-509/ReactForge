@@ -126,3 +126,15 @@ test('does not filter or sort hidden rows while loading or displaying an error',
   rerender(table([...rows]));
   expect(within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row').map(row => row.textContent)).toEqual(['Ada', 'Mia']);
 });
+
+test('localizes pagination controls and the live page announcement', async () => {
+  const user = userEvent.setup();
+  render(<DataTable caption="Personnes" columns={columns} rows={rows} rowKey={(row) => row.id} pageSize={1} paginationLabels={{ navigation: 'Pagination des personnes', previous: 'Précédent', next: 'Suivant', page: (current, total) => `Page ${current} sur ${total}` }} />);
+  const navigation = screen.getByRole('navigation', { name: 'Pagination des personnes' });
+  expect(within(navigation).getByRole('button', { name: 'Précédent' })).toBeDisabled();
+  const announcement = within(navigation).getByText('Page 1 sur 3');
+  expect(announcement).toHaveAttribute('aria-live', 'polite');
+  await user.click(within(navigation).getByRole('button', { name: 'Suivant' }));
+  expect(announcement).toHaveTextContent('Page 2 sur 3');
+  expect(within(navigation).getByRole('button', { name: 'Précédent' })).toBeEnabled();
+});

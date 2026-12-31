@@ -13,12 +13,13 @@ export interface DataTableProps<T> {
   rowKey: (row: T) => string;
   emptyMessage?: string;
   pageSize?: number;
+  paginationLabels?: { navigation?: string; previous?: string; next?: string; page?: (current: number, total: number) => string };
   state?: { status: 'loading'; message: string } | { status: 'error'; message: string; onRetry?: () => void; retryLabel?: string };
   filter?: { label: string; matches: (row: T, query: string) => boolean };
 
 }
 
-export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'No results.', filter, pageSize, state }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'No results.', filter, pageSize, paginationLabels, state }: DataTableProps<T>) {
   const [sort, setSort] = useState<{ id: string; direction: 'ascending' | 'descending' } | null>(null);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -53,10 +54,10 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
       : <><span role="alert">{state.message}</span>{state.onRetry && <button type="button" onClick={state.onRetry}>{state.retryLabel ?? 'Retry'}</button>}</>}</td></tr> : visible.length ? visible.map((row) => <tr key={rowKey(row)}>{columns.map((column) => <td key={column.id}>{column.render(row)}</td>)}</tr>) : <tr><td colSpan={columns.length}>{emptyMessage}</td></tr>}</tbody>
   </table>
     </div>
-    {size && !state && <nav aria-label={`${caption} pagination`}>
-      <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
-      <span aria-live="polite">Page {currentPage + 1} of {pageCount}</span>
-      <button type="button" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>Next</button>
+    {size && !state && <nav aria-label={paginationLabels?.navigation ?? `${caption} pagination`}>
+      <button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{paginationLabels?.previous ?? 'Previous'}</button>
+      <span aria-live="polite">{paginationLabels?.page?.(currentPage + 1, pageCount) ?? `Page ${currentPage + 1} of ${pageCount}`}</span>
+      <button type="button" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>{paginationLabels?.next ?? 'Next'}</button>
     </nav>}
   </>;
 }
