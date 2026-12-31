@@ -138,3 +138,14 @@ Critère de validation du MVP : trier au clavier et vérifier l'ordre des lignes
   <BarChart title="Sales" items={[{ label: 'East', value: 12 }]} />
 </DashboardGrid>
 ```
+
+## Tabs
+
+`Tabs` affiche une section à la fois. Fournissez un libellé pour le groupe et des éléments aux identifiants uniques ; une entrée peut être désactivée. Les flèches gauche/droite, Home et End déplacent le focus et activent l'onglet correspondant. Les panneaux restent montés lorsqu'ils sont masqués. Si aucun onglet n'est activable, le composant ne rend rien.
+
+```tsx
+<Tabs label="Dashboard" items={[
+  { id: 'overview', label: 'Overview', content: <p>Overview content</p> },
+  { id: 'activity', label: 'Activity', content: <p>Recent activity</p> },
+]} />
+```

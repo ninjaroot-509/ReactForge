@@ -156,6 +156,20 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     assert.deepEqual(disabledSelection, {value: 'ht', valid: false, submitted: 'ht'});
     await evaluate("document.querySelector('#toggle-option-disabled').click()");
     await until(() => evaluate("document.querySelector('#missing-selection-form').checkValidity()"), 'Re-enabled selection remained invalid');
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    assert.equal(await evaluate("document.querySelector('#tabs-container').scrollWidth > document.querySelector('#tabs-container').clientWidth"), false, 'Tabs must fit a narrow container');
+    await evaluate("document.querySelector('#tabs-container [role=tab]').focus()");
+    await key('ArrowRight', 'ArrowRight', 39);
+    const tabState = await evaluate("(()=>{const t=document.activeElement,p=document.getElementById(t.getAttribute('aria-controls'));return {label:t.textContent,selected:t.getAttribute('aria-selected'),panel:p?.textContent,hidden:p?.hidden}})()");
+    assert.deepEqual(tabState, {label: 'This month', selected: 'true', panel: 'Monthly report', hidden: false});
+    await key('ArrowRight', 'ArrowRight', 39);
+    assert.equal(await evaluate("document.activeElement.textContent"), 'This week');
+    for (const dark of [false, true]) {
+      await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
+      const tabContrast = await evaluate(`(()=>{const t=document.querySelector('#tabs-container [aria-selected=true]'), c=${contrast};return {text:c(getComputedStyle(t).color,getComputedStyle(t).backgroundColor), focus:getComputedStyle(t).outlineStyle, ring:c(getComputedStyle(t).outlineColor,getComputedStyle(t).backgroundColor)}})()`);
+      assert.ok(tabContrast.text >= 4.5 && tabContrast.focus !== 'none' && tabContrast.ring >= 3, JSON.stringify(tabContrast));
+    }
+
   } finally {
     ws?.close(); chrome?.kill(); vite.kill();
     await delay(300); await rm(profile, { recursive: true, force: true });
