@@ -68,7 +68,7 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
     await delay(100);
     assert.equal(await evaluate("document.activeElement.id"), 'open', 'Resize must not steal unrelated focus');
-    for (const id of ['narrow-text', 'narrow-date', 'narrow-select']) {
+    for (const id of ['narrow-text', 'narrow-date', 'narrow-select', 'narrow-select-options']) {
       assert.equal(await evaluate(`(()=>{const el=document.getElementById('${id}');return el.scrollWidth>el.clientWidth})()`), false, `${id} must fit its container`);
     }
     await evaluate("document.querySelector('.rf-sidebar-toggle').focus()");
