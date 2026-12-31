@@ -99,7 +99,7 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
       assert.ok(result.text >= 4.5 && result.link >= 4.5 && result.ring >= 3, JSON.stringify(result));
     }
     const key = async (name, code, keyCode, modifiers = 0) => {
-      await call('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: keyCode, modifiers });
+      await call('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: keyCode, modifiers, ...(name === 'Enter' ? { text: '\r' } : {}) });
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: keyCode, modifiers });
     };
     // The modal is already open with the explicit initial target focused.
@@ -168,6 +168,18 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
       await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
       const tabContrast = await evaluate(`(()=>{const t=document.querySelector('#tabs-container [aria-selected=true]'), c=${contrast};return {text:c(getComputedStyle(t).color,getComputedStyle(t).backgroundColor), focus:getComputedStyle(t).outlineStyle, ring:c(getComputedStyle(t).outlineColor,getComputedStyle(t).backgroundColor)}})()`);
       assert.ok(tabContrast.text >= 4.5 && tabContrast.focus !== 'none' && tabContrast.ring >= 3, JSON.stringify(tabContrast));
+    }
+    assert.equal(await evaluate("document.querySelector('#accordion-container').scrollWidth > document.querySelector('#accordion-container').clientWidth"), false, 'Accordion must fit a narrow container');
+    await evaluate("document.querySelectorAll('#accordion-container summary')[1].focus()");
+    await key('Enter', 'Enter', 13);
+    await until(() => evaluate("document.querySelectorAll('#accordion-container details')[1].open"), 'Keyboard did not open disclosure');
+    assert.equal(await evaluate("document.querySelectorAll('#accordion-container details')[0].open"), true);
+    await key(' ', 'Space', 32);
+    await until(() => evaluate("!document.querySelectorAll('#accordion-container details')[1].open"), 'Keyboard did not close disclosure');
+    for (const dark of [false, true]) {
+      await evaluate(`document.querySelector('#theme').${dark ? "setAttribute('data-rf-theme','dark')" : "removeAttribute('data-rf-theme')"}`);
+      const disclosureContrast = await evaluate(`(()=>{const s=document.activeElement,d=s.closest('details'),c=${contrast};return {text:c(getComputedStyle(s).color,getComputedStyle(d).backgroundColor), focus:getComputedStyle(s).outlineStyle, ring:c(getComputedStyle(s).outlineColor,getComputedStyle(d).backgroundColor)}})()`);
+      assert.ok(disclosureContrast.text >= 4.5 && disclosureContrast.focus !== 'none' && disclosureContrast.ring >= 3, JSON.stringify(disclosureContrast));
     }
 
   } finally {
