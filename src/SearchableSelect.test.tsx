@@ -89,3 +89,35 @@ test('reports a missing controlled selection and restores it when the option ret
   expect(form.checkValidity()).toBe(true);
   expect(field).not.toHaveAttribute('aria-invalid');
 });
+
+test('reports when the controlled selection becomes disabled and clears the error when restored', () => {
+  const select = (items: typeof options) => <form aria-label="Country form"><SearchableSelect label="Country" searchLabel="Search countries" options={items} value="jm" onChange={() => {}} name="country" /></form>;
+  const { rerender } = render(select(options));
+  const field = screen.getByRole('combobox', { name: 'Country' });
+  const form = screen.getByRole('form', { name: 'Country form' }) as HTMLFormElement;
+  expect(form.checkValidity()).toBe(true);
+  rerender(select(options.map(option => option.value === 'jm' ? { ...option, disabled: true } : option)));
+  expect(field).toHaveValue('jm');
+  expect(field).toHaveAttribute('aria-invalid', 'true');
+  expect(field).toHaveAccessibleDescription('Selected option is unavailable.');
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).get('country')).toBe('jm');
+  rerender(select(options));
+  expect(field).toHaveValue('jm');
+  expect(form.checkValidity()).toBe(true);
+  expect(field).not.toHaveAttribute('aria-invalid');
+});
+
+test('allows the user to replace a disabled selection with an available option', async () => {
+  const user = userEvent.setup();
+  function Form() {
+    const [value, setValue] = useState('jm');
+    return <form aria-label="Country form"><SearchableSelect label="Country" searchLabel="Search" options={options.map(option => option.value === 'jm' ? { ...option, disabled: true } : option)} value={value} onChange={setValue} name="country" /></form>;
+  }
+  render(<Form />);
+  const form = screen.getByRole('form') as HTMLFormElement;
+  expect(form.checkValidity()).toBe(false);
+  await user.selectOptions(screen.getByRole('combobox'), 'ht');
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).get('country')).toBe('ht');
+});
