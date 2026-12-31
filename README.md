@@ -35,6 +35,17 @@ Pour activer le filtrage, passez `filter={{ label: 'Filter people', matches: (pe
 
 Passez `pageSize={10}` pour afficher des commandes de pagination. Le tri et le filtre s'appliquent avant la pagination ; une taille invalide désactive celle-ci. Le filtre ramène à la première page et la page est ajustée si les lignes diminuent.
 
+Pour traduire les commandes et leur nom accessible, utilisez par exemple :
+
+```tsx
+paginationLabels={{
+  navigation: 'Pagination des personnes', previous: 'Précédent', next: 'Suivant',
+  page: (current, total) => `Page ${current} sur ${total}`,
+}}
+```
+
+Chaque libellé est facultatif et conserve sa valeur anglaise par défaut ; `page` reçoit le numéro de page à partir de 1 et le nombre total de pages.
+
 Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loading…' }}` ou `state={{ status: 'error', message: 'Failed', onRetry: reload, retryLabel: 'Retry' }}`. Les lignes précédentes sont masquées pendant ces états ; retirez `state` une fois les données disponibles.
 
 ## SearchableSelect
