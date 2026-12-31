@@ -71,3 +71,21 @@ test('retains meaningful marks in non-Latin scripts', async () => {
   expect(screen.getByRole('option', { name: 'का' })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: 'क' })).not.toBeInTheDocument();
 });
+
+test('reports a missing controlled selection and restores it when the option returns', () => {
+  const select = (items: typeof options) => <form aria-label="Country form"><SearchableSelect label="Country" searchLabel="Search countries" options={items} value="jm" onChange={() => {}} name="country" /></form>;
+  const { rerender } = render(select(options));
+  const field = screen.getByRole('combobox', { name: 'Country' });
+  const form = screen.getByRole('form', { name: 'Country form' }) as HTMLFormElement;
+  expect(form.checkValidity()).toBe(true);
+  rerender(select(options.filter(option => option.value !== 'jm')));
+  expect(field).toHaveValue('jm');
+  expect(field).toHaveAttribute('aria-invalid', 'true');
+  expect(field).toHaveAccessibleDescription('Selected option is unavailable.');
+  expect(form.checkValidity()).toBe(false);
+  expect(new FormData(form).get('country')).toBe('jm');
+  rerender(select(options));
+  expect(field).toHaveValue('jm');
+  expect(form.checkValidity()).toBe(true);
+  expect(field).not.toHaveAttribute('aria-invalid');
+});
