@@ -53,6 +53,15 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     for (const id of ['narrow-text', 'narrow-date', 'narrow-select']) {
       assert.equal(await evaluate(`(()=>{const el=document.getElementById('${id}');return el.scrollWidth>el.clientWidth})()`), false, `${id} must fit its container`);
     }
+    await evaluate("document.querySelector('.rf-sidebar-toggle').focus()");
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate("document.activeElement.matches('.rf-sidebar-desktop a[aria-current=page]')"), 'Focus lost when the closed mobile navigation toggle disappears');
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await evaluate("document.querySelector('#open-form-modal').focus()");
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    await delay(100);
+    assert.equal(await evaluate("document.activeElement.id"), 'open-form-modal', 'Resize must not steal unrelated focus');
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
     const kpiOverflow = await evaluate("document.querySelector('#kpi-container').scrollWidth > document.querySelector('#kpi-container').clientWidth");
     assert.equal(kpiOverflow, false, 'KPI card must fit narrow containers with long labels and values');
     const chartOverflow = await evaluate("document.querySelector('#chart-container').scrollWidth > document.querySelector('#chart-container').clientWidth");
