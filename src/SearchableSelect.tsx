@@ -19,11 +19,16 @@ export interface SearchableSelectProps {
   disabled?: boolean;
 }
 
+function normalizeSearch(text: string) {
+  return text.toLocaleLowerCase().normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1');
+}
+
 export function SearchableSelect({ label, searchLabel, options, value, onChange, placeholder = 'Choose an option', noResultsMessage = 'No results.', name, required, disabled }: SearchableSelectProps) {
   const searchId = useId();
   const selectId = useId();
   const [query, setQuery] = useState('');
-  const matches = options.filter(option => option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const normalizedQuery = normalizeSearch(query.trim());
+  const matches = options.filter(option => normalizeSearch(option.label).includes(normalizedQuery));
   const selected = options.find(option => option.value === value);
   const selectedIsFiltered = selected && !matches.some(option => option.value === selected.value);
   return <div className="rf-searchable-select">
