@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BarChart } from '../src/BarChart';
 import { Modal } from '../src/Modal';
 import { TextField } from '../src/TextField';
+import { Tabs } from '../src/Tabs';
 import { DateRange } from '../src/DateRange';
 import { SearchableSelect } from '../src/SearchableSelect';
 import { KpiCard } from '../src/KpiCard';
@@ -31,6 +32,11 @@ function Example() {
     <div id="narrow-date" style={{width: 180}}><DateRange legend="AnExceptionallyLongUnbrokenDateRangeLegendThatMustWrap" startLabel="Start" endLabel="End" value={{start: '', end: ''}} onChange={() => {}} /></div>
     <div id="narrow-select" style={{width: 180}}><SearchableSelect label="AnExceptionallyLongUnbrokenSelectLabelThatMustWrap" searchLabel="Search" options={[]} noResultsMessage="AnExceptionallyLongUnbrokenEmptyMessageThatMustWrap" value="" onChange={() => {}} /></div>
     <div id="narrow-select-options" style={{width: 180}}><SearchableSelect label="Select" searchLabel="Search" options={[{value: 'a', label: 'LongLabelThatShouldNotWidenTheField'}]} value="" onChange={() => {}} /></div>
+    <div id="tabs-container" style={{width: 200}}><Tabs label="Reports" items={[
+      {id: 'week', label: 'This week', content: <p>Weekly report</p>},
+      {id: 'disabled', label: 'Unavailable', content: <p>Unavailable</p>, disabled: true},
+      {id: 'month', label: 'This month', content: <p>Monthly report</p>},
+    ]} /></div>
     <button id="toggle-option" onClick={() => setOptionAvailable(!optionAvailable)}>Toggle option</button>
     <button id="toggle-option-disabled" onClick={() => setOptionDisabled(!optionDisabled)}>Toggle option disabled</button>
     <form id="missing-selection-form"><SearchableSelect label="Location" searchLabel="Search locations" name="location" options={optionAvailable ? [{value: 'ht', label: 'Haïti', disabled: optionDisabled}] : []} value="ht" onChange={() => {}} /></form>

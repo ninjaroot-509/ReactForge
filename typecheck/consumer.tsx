@@ -1,4 +1,4 @@
-import { DataTable, type Column } from 'reactforge';
+import { DataTable, Tabs, type Column, type TabItem } from 'reactforge';
 
 type Person = { id: string; name: string };
 const columns: Column<Person>[] = [{ id: 'name', header: 'Name', render: person => person.name }];
@@ -7,3 +7,7 @@ const table = <DataTable caption="People" columns={columns} rows={[{ id: '1', na
 const invalid = <DataTable caption="People" columns={columns} rows={[]} rowKey={(person: Person) => person.id} pageSize="ten" />;
 void table;
 void invalid;
+
+const tabs: TabItem[] = [{ id: 'home', label: 'Home', content: 'Summary' }];
+const tabGroup = <Tabs label="Dashboard" items={tabs} />;
+void tabGroup;

@@ -18,3 +18,5 @@ export { SidebarNav } from './SidebarNav.js';
 export type { SidebarNavItem, SidebarNavProps } from './SidebarNav.js';
 export { DashboardGrid } from './DashboardGrid.js';
 export type { DashboardGridProps } from './DashboardGrid.js';
+export { Tabs } from './Tabs.js';
+export type { TabItem, TabsProps } from './Tabs.js';
