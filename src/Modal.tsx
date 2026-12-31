@@ -25,7 +25,8 @@ export function Modal({ open, title, onClose, children, initialFocusRef, classNa
     };
   }, [open, initialFocusRef]);
   return <dialog ref={dialog} className={["rf-modal", className].filter(Boolean).join(" ")} aria-labelledby={titleId}
-    onCancel={(event) => { event.preventDefault(); onClose(); }}>
+    onCancel={(event) => { event.preventDefault(); onClose(); }}
+    onClose={(event) => { if (open && !event.currentTarget.open) onClose(); }}>
     <h2 id={titleId}>{title}</h2>
     {children}
   </dialog>;

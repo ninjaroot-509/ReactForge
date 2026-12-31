@@ -105,6 +105,13 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     assert.equal(sidebarOverflow, false, 'mobile navigation must fit long unbroken labels');
     await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
     await until(() => evaluate("!document.querySelector('.rf-sidebar-toggle').nextElementSibling.open && document.activeElement.matches('.rf-sidebar-desktop a[aria-current=page]')"), 'Focus did not transfer on resize');
+    await evaluate("document.querySelector('#open-form-modal').click()");
+    await until(() => evaluate("document.querySelector('#native-close').closest('dialog').open"), 'Form dialog did not open');
+    await evaluate("document.querySelector('#native-close').click()");
+    await until(() => evaluate("!document.querySelector('#native-close').closest('dialog').open"), 'Native form did not close dialog');
+    await until(() => evaluate("document.querySelector('#theme').dataset.formOpen === 'false'"), 'Native close did not notify the parent');
+    await evaluate("document.querySelector('#open-form-modal').click()");
+    await until(() => evaluate("document.querySelector('#native-close').closest('dialog').open"), 'Dialog could not reopen after native close');
   } finally {
     ws?.close(); chrome?.kill(); vite.kill();
     await delay(300); await rm(profile, { recursive: true, force: true });
