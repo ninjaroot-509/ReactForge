@@ -27,9 +27,10 @@ function Example() {
     <Drawer open={drawerOpen} title="Drawer" initialFocusRef={drawerFocus} onClose={() => setDrawerOpen(false)}><button id="drawer-close" onClick={() => setDrawerOpen(false)}>Close</button><button id="drawer-focus" ref={drawerFocus}>Initial</button></Drawer>
     <button id="open-form-modal" onClick={() => setFormOpen(true)}>Open form dialog</button>
     <Modal open={formOpen} title="Form" onClose={() => setFormOpen(false)}><form method="dialog"><button id="native-close" type="submit">Done</button></form></Modal>
-    <div id="narrow-text" style={{width: 180}}><TextField label="Name" /></div>
-    <div id="narrow-date" style={{width: 180}}><DateRange legend="Dates" startLabel="Start" endLabel="End" value={{start: '', end: ''}} onChange={() => {}} /></div>
-    <div id="narrow-select" style={{width: 180}}><SearchableSelect label="Select" searchLabel="Search" options={[{value: 'a', label: 'LongLabelThatShouldNotWidenTheField'}]} value="" onChange={() => {}} /></div>
+    <div id="narrow-text" style={{width: 180}}><TextField label="AnExceptionallyLongUnbrokenFieldLabelThatMustWrap" description="https://example.test/a-very-long-unbroken-help-url-that-should-wrap" error="AnExceptionallyLongUnbrokenErrorMessageThatMustAlsoWrap" /></div>
+    <div id="narrow-date" style={{width: 180}}><DateRange legend="AnExceptionallyLongUnbrokenDateRangeLegendThatMustWrap" startLabel="Start" endLabel="End" value={{start: '', end: ''}} onChange={() => {}} /></div>
+    <div id="narrow-select" style={{width: 180}}><SearchableSelect label="AnExceptionallyLongUnbrokenSelectLabelThatMustWrap" searchLabel="Search" options={[]} noResultsMessage="AnExceptionallyLongUnbrokenEmptyMessageThatMustWrap" value="" onChange={() => {}} /></div>
+    <div id="narrow-select-options" style={{width: 180}}><SearchableSelect label="Select" searchLabel="Search" options={[{value: 'a', label: 'LongLabelThatShouldNotWidenTheField'}]} value="" onChange={() => {}} /></div>
     <button id="toggle-option" onClick={() => setOptionAvailable(!optionAvailable)}>Toggle option</button>
     <button id="toggle-option-disabled" onClick={() => setOptionDisabled(!optionDisabled)}>Toggle option disabled</button>
     <form id="missing-selection-form"><SearchableSelect label="Location" searchLabel="Search locations" name="location" options={optionAvailable ? [{value: 'ht', label: 'Haïti', disabled: optionDisabled}] : []} value="ht" onChange={() => {}} /></form>
