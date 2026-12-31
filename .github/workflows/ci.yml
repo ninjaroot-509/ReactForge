@@ -13,6 +13,10 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        order: ['direct blank blank direct', 'blank direct direct blank']
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -31,6 +35,13 @@ jobs:
       - name: Run functional tests
         run: npm test
       - name: Test browser theme and focus
-        run: npm run test:browser
+        env:
+          RF_SEQUENCE_ORDER: ${{ matrix.order }}
+        run: |
+          status=0
+          for sequence in $RF_SEQUENCE_ORDER; do
+            RF_STARTUP_SEQUENCE="$sequence" npm run test:browser || status=1
+          done
+          exit "$status"
       - name: Build library
         run: npm run build
