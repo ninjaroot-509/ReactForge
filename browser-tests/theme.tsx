@@ -14,6 +14,7 @@ function Example() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [optionAvailable, setOptionAvailable] = useState(true);
+  const [optionDisabled, setOptionDisabled] = useState(false);
   const modalFocus = useRef<HTMLButtonElement>(null);
   const drawerFocus = useRef<HTMLButtonElement>(null);
   return <div id="theme" data-form-open={formOpen} style={{ background: 'var(--rf-color-surface)' }}>
@@ -30,7 +31,8 @@ function Example() {
     <div id="narrow-date" style={{width: 180}}><DateRange legend="Dates" startLabel="Start" endLabel="End" value={{start: '', end: ''}} onChange={() => {}} /></div>
     <div id="narrow-select" style={{width: 180}}><SearchableSelect label="Select" searchLabel="Search" options={[{value: 'a', label: 'LongLabelThatShouldNotWidenTheField'}]} value="" onChange={() => {}} /></div>
     <button id="toggle-option" onClick={() => setOptionAvailable(!optionAvailable)}>Toggle option</button>
-    <form id="missing-selection-form"><SearchableSelect label="Location" searchLabel="Search locations" name="location" options={optionAvailable ? [{value: 'ht', label: 'Haïti'}] : []} value="ht" onChange={() => {}} /></form>
+    <button id="toggle-option-disabled" onClick={() => setOptionDisabled(!optionDisabled)}>Toggle option disabled</button>
+    <form id="missing-selection-form"><SearchableSelect label="Location" searchLabel="Search locations" name="location" options={optionAvailable ? [{value: 'ht', label: 'Haïti', disabled: optionDisabled}] : []} value="ht" onChange={() => {}} /></form>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<Example />);

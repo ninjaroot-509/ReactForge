@@ -31,20 +31,20 @@ export function SearchableSelect({ label, searchLabel, options, value, onChange,
   const normalizedQuery = normalizeSearch(query.trim());
   const matches = options.filter(option => normalizeSearch(option.label).includes(normalizedQuery));
   const selected = options.find(option => option.value === value);
-  const missingSelection = value !== '' && !selected;
+  const unavailableSelection = value !== '' && (!selected || selected.disabled);
   const missingMessage = missingSelectionMessage || 'Selected option is unavailable.';
-  const selectedIsFiltered = selected && !matches.some(option => option.value === selected.value);
+  const selectedIsFiltered = !unavailableSelection && selected && !matches.some(option => option.value === selected.value);
   return <div className="rf-searchable-select">
     <label htmlFor={searchId}>{searchLabel}</label>
     <input id={searchId} type="search" value={query} disabled={disabled} onChange={event => setQuery(event.target.value)} />
     <label htmlFor={selectId}>{label}</label>
-    <select id={selectId} ref={element => element?.setCustomValidity(missingSelection ? missingMessage : '')} aria-invalid={missingSelection || undefined} aria-describedby={missingSelection ? `${selectId}-missing` : undefined} name={name} required={required} disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
+    <select id={selectId} ref={element => element?.setCustomValidity(unavailableSelection ? missingMessage : '')} aria-invalid={unavailableSelection || undefined} aria-describedby={unavailableSelection ? `${selectId}-missing` : undefined} name={name} required={required} disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
       <option value="">{placeholder}</option>
-      {missingSelection && <option value={value}>{missingMessage}</option>}
+      {unavailableSelection && <option value={value}>{selected ? `${selected.label} — ${missingMessage}` : missingMessage}</option>}
       {selectedIsFiltered && <option value={selected.value} disabled={selected.disabled}>{selected.label}</option>}
-      {matches.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+      {matches.filter(option => !unavailableSelection || option.value !== value).map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
     </select>
-    {missingSelection && <span id={`${selectId}-missing`} role="status">{missingMessage}</span>}
+    {unavailableSelection && <span id={`${selectId}-missing`} role="status">{missingMessage}</span>}
     {matches.length === 0 && <span role="status">{noResultsMessage}</span>}
   </div>;
 }

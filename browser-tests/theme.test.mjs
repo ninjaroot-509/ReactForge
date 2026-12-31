@@ -139,6 +139,12 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     assert.deepEqual(missing, {value: 'ht', valid: false, submitted: 'ht'});
     await evaluate("document.querySelector('#toggle-option').click()");
     await until(() => evaluate("document.querySelector('#missing-selection-form').checkValidity()"), 'Restored selection remained invalid');
+    await evaluate("document.querySelector('#toggle-option-disabled').click()");
+    await until(() => evaluate("document.querySelector('#missing-selection-form select').getAttribute('aria-invalid') === 'true'"), 'Disabled selection was not reported');
+    const disabledSelection = await evaluate("(()=>{const f=document.querySelector('#missing-selection-form');return {value:f.elements.location.value,valid:f.checkValidity(),submitted:new FormData(f).get('location')}})()");
+    assert.deepEqual(disabledSelection, {value: 'ht', valid: false, submitted: 'ht'});
+    await evaluate("document.querySelector('#toggle-option-disabled').click()");
+    await until(() => evaluate("document.querySelector('#missing-selection-form').checkValidity()"), 'Re-enabled selection remained invalid');
   } finally {
     ws?.close(); chrome?.kill(); vite.kill();
     await delay(300); await rm(profile, { recursive: true, force: true });
