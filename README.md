@@ -52,7 +52,7 @@ Pour des données asynchrones, passez `state={{ status: 'loading', message: 'Loa
 
 La recherche ignore les accents des lettres latines sans modifier les libellés ou les valeurs.
 
-`SearchableSelect` utilise un champ de recherche et une liste native distincts, tous deux accessibles au clavier. Fournissez des valeurs uniques non vides, un libellé pour chaque contrôle, la valeur sélectionnée et `onChange`. La valeur vide représente l'absence de sélection.
+`SearchableSelect` utilise un champ de recherche et une liste native distincts, tous deux accessibles au clavier. Fournissez des valeurs uniques non vides, un libellé pour chaque contrôle, la valeur sélectionnée et `onChange`. La valeur vide représente l'absence de sélection. Si une valeur sélectionnée disparaît des options, elle reste visible comme indisponible et le contrôle devient invalide jusqu'à correction ; `missingSelectionMessage` personnalise ce message.
 
 ```tsx
 <SearchableSelect label="Country" searchLabel="Search countries" options={countries} value={country} onChange={setCountry} />

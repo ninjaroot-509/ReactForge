@@ -124,6 +124,14 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     await until(() => evaluate("document.querySelector('#theme').dataset.formOpen === 'false'"), 'Native close did not notify the parent');
     await evaluate("document.querySelector('#open-form-modal').click()");
     await until(() => evaluate("document.querySelector('#native-close').closest('dialog').open"), 'Dialog could not reopen after native close');
+    await evaluate("document.querySelector('#native-close').click()");
+    await until(() => evaluate("document.querySelector('#theme').dataset.formOpen === 'false'"), 'Form dialog did not close');
+    await evaluate("document.querySelector('#toggle-option').click()");
+    await until(() => evaluate("document.querySelector('#missing-selection-form select').getAttribute('aria-invalid') === 'true'"), 'Missing selection was not reported');
+    const missing = await evaluate("(()=>{const f=document.querySelector('#missing-selection-form');return {value:f.elements.location.value,valid:f.checkValidity(),submitted:new FormData(f).get('location')}})()");
+    assert.deepEqual(missing, {value: 'ht', valid: false, submitted: 'ht'});
+    await evaluate("document.querySelector('#toggle-option').click()");
+    await until(() => evaluate("document.querySelector('#missing-selection-form').checkValidity()"), 'Restored selection remained invalid');
   } finally {
     ws?.close(); chrome?.kill(); vite.kill();
     await delay(300); await rm(profile, { recursive: true, force: true });
