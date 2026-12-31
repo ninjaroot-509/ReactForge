@@ -52,6 +52,17 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     await evaluate("document.querySelector('.rf-sidebar-desktop a[aria-current=page]').focus()");
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
     await until(() => evaluate("document.activeElement.matches('.rf-sidebar-toggle')"), 'Focus lost when desktop navigation disappears');
+    await evaluate("window.testFrames=[]; window.savedRaf=window.requestAnimationFrame; window.requestAnimationFrame=cb=>(window.testFrames.push(cb), 1)");
+    await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate("window.testFrames.length > 0"), 'Focus transfer was not scheduled');
+    await evaluate("document.querySelector('#open').focus(); window.requestAnimationFrame=window.savedRaf; window.testFrames.splice(0).forEach(cb=>cb(performance.now()))");
+    assert.equal(await evaluate("document.activeElement.id"), 'open', 'A delayed focus transfer must not steal newly moved focus');
+    await evaluate("document.querySelector('.rf-sidebar-desktop a[aria-current=page]').focus(); window.testFrames=[]; window.savedRaf=window.requestAnimationFrame; window.requestAnimationFrame=cb=>(window.testFrames.push(cb), 1)");
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await until(() => evaluate("window.testFrames.length > 0"), 'Mobile focus transfer was not scheduled');
+    await evaluate("document.querySelector('#open').focus(); window.requestAnimationFrame=window.savedRaf; window.testFrames.splice(0).forEach(cb=>cb(performance.now()))");
+    assert.equal(await evaluate("document.activeElement.id"), 'open', 'A delayed mobile transfer must not steal newly moved focus');
+    await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
     await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
     await evaluate("document.querySelector('#open').focus()");
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });

@@ -23,10 +23,18 @@ export function SidebarNav({ label, items, openLabel = 'Open navigation', closeL
       if (media.matches && (openRef.current || document.activeElement === toggleRef.current || toggleFocused.current)) {
         toggleFocused.current = false;
         if (openRef.current) setOpen(false);
-        requestAnimationFrame(() => (desktopRef.current?.querySelector<HTMLElement>('[aria-current=page]') ?? desktopRef.current?.querySelector<HTMLElement>('a'))?.focus());
+        requestAnimationFrame(() => {
+          const focused = document.activeElement;
+          if (media.matches && (focused === document.body || focused === toggleRef.current || toggleRef.current?.nextElementSibling?.contains(focused))) {
+            (desktopRef.current?.querySelector<HTMLElement>('[aria-current=page]') ?? desktopRef.current?.querySelector<HTMLElement>('a'))?.focus();
+          }
+        });
       } else if (!media.matches && (desktopFocused.current || desktopRef.current?.contains(document.activeElement))) {
         desktopFocused.current = false;
-        requestAnimationFrame(() => toggleRef.current?.focus());
+        requestAnimationFrame(() => {
+          const focused = document.activeElement;
+          if (!media.matches && (focused === document.body || desktopRef.current?.contains(focused))) toggleRef.current?.focus();
+        });
       }
     };
     media.addEventListener('change', onChange);
