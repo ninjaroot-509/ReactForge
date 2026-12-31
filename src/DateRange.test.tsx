@@ -63,3 +63,10 @@ test.each([
   if (valid) expect(screen.queryByRole('status')).not.toBeInTheDocument();
   else expect(screen.getByLabelText('Start')).toHaveAccessibleDescription('Enter valid dates.');
 });
+
+test('submits both named dates in native FormData', () => {
+  render(<form aria-label="Period form"><DateRange legend="Period" startLabel="Start" endLabel="End" startName="from" endName="to" value={{ start: '2024-06-01', end: '2024-06-30' }} onChange={() => {}} /></form>);
+  const data = new FormData(screen.getByRole('form', { name: 'Period form' }) as HTMLFormElement);
+  expect(data.get('from')).toBe('2024-06-01');
+  expect(data.get('to')).toBe('2024-06-30');
+});

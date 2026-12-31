@@ -5,6 +5,8 @@ export interface DateRangeProps {
   legend: string;
   startLabel: string;
   endLabel: string;
+  startName?: string;
+  endName?: string;
   value: DateRangeValue;
   onChange: (value: DateRangeValue) => void;
   min?: string;
@@ -22,7 +24,7 @@ function isDate(value: string) {
   return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
 }
 
-export function DateRange({ legend, startLabel, endLabel, value, onChange, min, max, invalidMessage = 'Enter valid dates.', boundsMessage = 'Dates are outside the allowed range.', orderMessage = 'Start date must not be after end date.' }: DateRangeProps) {
+export function DateRange({ legend, startLabel, endLabel, startName, endName, value, onChange, min, max, invalidMessage = 'Enter valid dates.', boundsMessage = 'Dates are outside the allowed range.', orderMessage = 'Start date must not be after end date.' }: DateRangeProps) {
   const id = useId();
   const dates = [value.start, value.end].filter(Boolean);
   const invalid = dates.some(date => !isDate(date));
@@ -32,9 +34,9 @@ export function DateRange({ legend, startLabel, endLabel, value, onChange, min, 
   return <fieldset className="rf-date-range">
     <legend>{legend}</legend>
     <label htmlFor={`${id}-start`}>{startLabel}</label>
-    <input id={`${id}-start`} type="date" value={value.start} min={min} max={max} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} onChange={event => onChange({ ...value, start: event.target.value })} />
+    <input id={`${id}-start`} name={startName} type="date" value={value.start} min={min} max={max} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} onChange={event => onChange({ ...value, start: event.target.value })} />
     <label htmlFor={`${id}-end`}>{endLabel}</label>
-    <input id={`${id}-end`} type="date" value={value.end} min={min} max={max} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} onChange={event => onChange({ ...value, end: event.target.value })} />
+    <input id={`${id}-end`} name={endName} type="date" value={value.end} min={min} max={max} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} onChange={event => onChange({ ...value, end: event.target.value })} />
     {error && <span id={`${id}-error`} role="status">{error}</span>}
   </fieldset>;
 }

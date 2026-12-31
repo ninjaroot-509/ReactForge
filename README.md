@@ -62,7 +62,7 @@ Pour un formulaire HTML, `name` inclut la valeur sélectionnée dans les donnée
 
 ## DateRange
 
-`DateRange` utilise deux champs natifs contrôlés ; les dates sont des chaînes `YYYY-MM-DD` ou vides. Les valeurs invalides, hors bornes ou inversées sont signalées. `min` et `max` sont facultatifs et doivent être des dates valides ; les messages peuvent être personnalisés. Le parent reste responsable de refuser une plage invalide à la soumission.
+`DateRange` utilise deux champs natifs contrôlés ; les dates sont des chaînes `YYYY-MM-DD` ou vides. Les valeurs invalides, hors bornes ou inversées sont signalées. `min` et `max` sont facultatifs et doivent être des dates valides ; les messages peuvent être personnalisés. Le parent reste responsable de refuser une plage invalide à la soumission. Pour inclure les champs dans un formulaire HTML, fournissez `startName` et `endName`.
 
 ```tsx
 <DateRange legend="Period" startLabel="Start" endLabel="End" value={period} onChange={setPeriod} />
