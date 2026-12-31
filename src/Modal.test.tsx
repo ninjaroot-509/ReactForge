@@ -30,3 +30,21 @@ test('opens a named dialog, requests dismissal on Escape and restores focus', as
   delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
   delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
 });
+
+
+test('notifies the parent of native closes but not controlled cleanup', () => {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: function (this: HTMLDialogElement) { this.setAttribute('open', ''); } });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value: function (this: HTMLDialogElement) { this.removeAttribute('open'); } });
+  const onClose = vi.fn();
+  const { rerender } = render(<Modal open title="Form" onClose={onClose}><p>Content</p></Modal>);
+  const dialog = screen.getByRole('dialog');
+  dialog.removeAttribute('open');
+  fireEvent(dialog, new Event('close'));
+  expect(onClose).toHaveBeenCalledOnce();
+  onClose.mockClear();
+  rerender(<Modal open={false} title="Form" onClose={onClose}><p>Content</p></Modal>);
+  fireEvent(dialog, new Event('close'));
+  expect(onClose).not.toHaveBeenCalled();
+  delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+  delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+});

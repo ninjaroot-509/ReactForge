@@ -9,9 +9,10 @@ import '../src/tokens.css';
 function Example() {
   const [open, setOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const modalFocus = useRef<HTMLButtonElement>(null);
   const drawerFocus = useRef<HTMLButtonElement>(null);
-  return <div id="theme" style={{ background: 'var(--rf-color-surface)' }}>
+  return <div id="theme" data-form-open={formOpen} style={{ background: 'var(--rf-color-surface)' }}>
     <div id="kpi-container" style={{width: 200}}><KpiCard label="AnExceptionallyLongUnbrokenKeyPerformanceIndicatorLabel" value="1234567890123456789012345678901234567890" context="AnExceptionallyLongUnbrokenContextThatNeedsToWrap" /></div>
     <div id="chart-container" style={{width: 280}}><BarChart title="Revenue" items={[{label: "InternationalRevenueWithAnUnbrokenLabel", value: 1234567890}]} /></div>
     <SidebarNav label="Main" items={[{ label: 'Home', href: '#home', current: true }, { label: 'AnExceptionallyLongUnbrokenNavigationItemThatMustFitSmallScreens', href: '#long' }]} />
@@ -19,6 +20,8 @@ function Example() {
     <Modal open={open} title="Example" initialFocusRef={modalFocus} onClose={() => setOpen(false)}><button id="close" onClick={() => setOpen(false)}>Close</button><button id="modal-focus" ref={modalFocus}>Initial</button><a href="#details">Details</a></Modal>
     <button id="open-drawer" onClick={() => setDrawerOpen(true)}>Open drawer</button>
     <Drawer open={drawerOpen} title="Drawer" initialFocusRef={drawerFocus} onClose={() => setDrawerOpen(false)}><button id="drawer-close" onClick={() => setDrawerOpen(false)}>Close</button><button id="drawer-focus" ref={drawerFocus}>Initial</button></Drawer>
+    <button id="open-form-modal" onClick={() => setFormOpen(true)}>Open form dialog</button>
+    <Modal open={formOpen} title="Form" onClose={() => setFormOpen(false)}><form method="dialog"><button id="native-close" type="submit">Done</button></form></Modal>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<Example />);
