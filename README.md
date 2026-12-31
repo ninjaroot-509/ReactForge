@@ -70,7 +70,7 @@ Pour un formulaire HTML, `name` inclut la valeur sélectionnée dans les donnée
 
 ## TextField
 
-`TextField` associe son libellé, sa description facultative et son message d'erreur au champ. Les attributs HTML comme `name`, `type`, `required` et `disabled` sont transmis à l'entrée. La validation et l'annonce des erreurs après soumission restent à la charge du formulaire.
+`TextField` associe son libellé, sa description facultative et son message d'erreur au champ. Les attributs HTML comme `name`, `type`, `required` et `disabled` sont transmis à l'entrée. `aria-describedby` permet d'ajouter des descriptions externes aux indications intégrées. La validation et l'annonce des erreurs après soumission restent à la charge du formulaire.
 
 ```tsx
 <TextField label="Email" name="email" type="email" description="Work email" error={emailError} />
