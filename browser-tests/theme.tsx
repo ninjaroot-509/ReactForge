@@ -2,6 +2,9 @@ import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BarChart } from '../src/BarChart';
 import { Modal } from '../src/Modal';
+import { TextField } from '../src/TextField';
+import { DateRange } from '../src/DateRange';
+import { SearchableSelect } from '../src/SearchableSelect';
 import { KpiCard } from '../src/KpiCard';
 import { Drawer } from '../src/Drawer';
 import { SidebarNav } from '../src/SidebarNav';
@@ -22,6 +25,9 @@ function Example() {
     <Drawer open={drawerOpen} title="Drawer" initialFocusRef={drawerFocus} onClose={() => setDrawerOpen(false)}><button id="drawer-close" onClick={() => setDrawerOpen(false)}>Close</button><button id="drawer-focus" ref={drawerFocus}>Initial</button></Drawer>
     <button id="open-form-modal" onClick={() => setFormOpen(true)}>Open form dialog</button>
     <Modal open={formOpen} title="Form" onClose={() => setFormOpen(false)}><form method="dialog"><button id="native-close" type="submit">Done</button></form></Modal>
+    <div id="narrow-text" style={{width: 180}}><TextField label="Name" /></div>
+    <div id="narrow-date" style={{width: 180}}><DateRange legend="Dates" startLabel="Start" endLabel="End" value={{start: '', end: ''}} onChange={() => {}} /></div>
+    <div id="narrow-select" style={{width: 180}}><SearchableSelect label="Select" searchLabel="Search" options={[{value: 'a', label: 'LongLabelThatShouldNotWidenTheField'}]} value="" onChange={() => {}} /></div>
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<Example />);

@@ -50,6 +50,9 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
       assert.ok(desktopFocus.correct && desktopFocus.style !== 'none' && desktopFocus.ring >= 3, JSON.stringify(desktopFocus));
     }
     await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    for (const id of ['narrow-text', 'narrow-date', 'narrow-select']) {
+      assert.equal(await evaluate(`(()=>{const el=document.getElementById('${id}');return el.scrollWidth>el.clientWidth})()`), false, `${id} must fit its container`);
+    }
     const kpiOverflow = await evaluate("document.querySelector('#kpi-container').scrollWidth > document.querySelector('#kpi-container').clientWidth");
     assert.equal(kpiOverflow, false, 'KPI card must fit narrow containers with long labels and values');
     const chartOverflow = await evaluate("document.querySelector('#chart-container').scrollWidth > document.querySelector('#chart-container').clientWidth");
