@@ -14,7 +14,7 @@ function Example() {
   return <div id="theme" style={{ background: 'var(--rf-color-surface)' }}>
     <div id="kpi-container" style={{width: 200}}><KpiCard label="AnExceptionallyLongUnbrokenKeyPerformanceIndicatorLabel" value="1234567890123456789012345678901234567890" context="AnExceptionallyLongUnbrokenContextThatNeedsToWrap" /></div>
     <div id="chart-container" style={{width: 280}}><BarChart title="Revenue" items={[{label: "InternationalRevenueWithAnUnbrokenLabel", value: 1234567890}]} /></div>
-    <SidebarNav label="Main" items={[{ label: 'Home', href: '#home', current: true }]} />
+    <SidebarNav label="Main" items={[{ label: 'Home', href: '#home', current: true }, { label: 'AnExceptionallyLongUnbrokenNavigationItemThatMustFitSmallScreens', href: '#long' }]} />
     <button id="open" onClick={() => setOpen(true)}>Open dialog</button>
     <Modal open={open} title="Example" initialFocusRef={modalFocus} onClose={() => setOpen(false)}><button id="close" onClick={() => setOpen(false)}>Close</button><button id="modal-focus" ref={modalFocus}>Initial</button><a href="#details">Details</a></Modal>
     <button id="open-drawer" onClick={() => setDrawerOpen(true)}>Open drawer</button>

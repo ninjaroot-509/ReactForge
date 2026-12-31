@@ -101,6 +101,8 @@ test('dialog and sidebar retain theme contrast and visible focus', { timeout: 45
     assert.equal(await evaluate('document.activeElement.id'), 'open-drawer');
     await evaluate("document.querySelector('.rf-sidebar-toggle').focus(); document.querySelector('.rf-sidebar-toggle').click()");
     await until(() => evaluate("document.querySelector('.rf-sidebar-toggle').nextElementSibling.open"), 'Mobile navigation did not open');
+    const sidebarOverflow = await evaluate("(()=>{const dialog=document.querySelector('.rf-sidebar-toggle').nextElementSibling; return dialog.scrollWidth > dialog.clientWidth;})()");
+    assert.equal(sidebarOverflow, false, 'mobile navigation must fit long unbroken labels');
     await call('Emulation.setDeviceMetricsOverride', { width: 1024, height: 800, deviceScaleFactor: 1, mobile: false });
     await until(() => evaluate("!document.querySelector('.rf-sidebar-toggle').nextElementSibling.open && document.activeElement.matches('.rf-sidebar-desktop a[aria-current=page]')"), 'Focus did not transfer on resize');
   } finally {

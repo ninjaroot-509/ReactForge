@@ -58,7 +58,7 @@
 .rf-sidebar-links { color: var(--rf-color-text); }
 .rf-sidebar-toggle:focus-visible { outline: 2px solid var(--rf-color-accent); outline-offset: 2px; }
 .rf-sidebar-links ul { list-style: none; padding: 0; }
-.rf-sidebar-links a { display: block; color: inherit; padding: 0.5rem; }
+.rf-sidebar-links a { display: block; color: inherit; padding: 0.5rem; overflow-wrap: anywhere; }
 .rf-sidebar-links a[aria-current='page'] { font-weight: 700; border-inline-start: 0.2rem solid var(--rf-color-accent); }
 .rf-sidebar-links a:focus-visible { outline: 2px solid var(--rf-color-accent); outline-offset: 2px; }
 @media (min-width: 48rem) { .rf-sidebar-desktop { display: block; } .rf-sidebar-toggle { display: none; } }
